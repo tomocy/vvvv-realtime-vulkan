@@ -183,6 +183,13 @@ vvvv::Error run()
     VkQueue queue {};
     {
         {
+            auto feature11 = vvvv::vkStructZero<VkPhysicalDeviceVulkan11Features>([](auto& v) {
+                v.shaderDrawParameters = VK_TRUE;
+            });
+            auto feature13 = vvvv::vkStructZero<VkPhysicalDeviceVulkan13Features>([](auto& v) {
+                v.dynamicRendering = VK_TRUE;
+            });
+
             const float queuePriority = 1.0;
             const auto queueCreateInfo = vvvv::vkStructZero<VkDeviceQueueCreateInfo>([&](auto& v) {
                 v.queueFamilyIndex = queueFamilyIndex;
@@ -192,6 +199,7 @@ vvvv::Error run()
 
             auto r = vvvv::CreateVkDevice(physicalDevice)
                          .with([&](auto& opts) noexcept {
+                             opts.info.pNext = vvvv::ChainVkBaseOutStructures()(feature11, feature13);
                              opts.info.queueCreateInfoCount = 1;
                              opts.info.pQueueCreateInfos = &queueCreateInfo;
                              opts.allocator = allocator;
@@ -252,12 +260,16 @@ vvvv::Error run()
 
     vvvv::ScenePass scenePass {};
     {
-        auto r = vvvv::CreateScenePass()();
+        auto r = vvvv::CreateScenePass()
+                     .with([&](auto& opts) noexcept {
+                         opts.device = device.value();
+                         opts.allocator = allocator;
+                     })();
         if (!r.isOK()) {
             return vvvv::Error::wrap("creating ScenePass", r.error());
         }
 
-        scenePass = r.ok();
+        scenePass = std::move(r.ok());
     }
     for (size_t i = 0; i < 10; ++i) {
         {
