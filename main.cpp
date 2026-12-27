@@ -5,6 +5,7 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
+#include "capture_pass.h"
 #include "error.h"
 #include "scene_pass.h"
 #include "scoped.h"
@@ -363,7 +364,19 @@ vvvv::Error run()
 
         scenePass = std::move(r.ok());
     }
-    for (size_t i = 0; i < 10; ++i) {
+
+    vvvv::CapturePass capturePass {};
+    {
+        auto r = vvvv::CreateCapturePass()();
+        if (!r.isOK()) {
+            return vvvv::Error::wrap("creating CapturePass", r.error());
+        }
+
+        capturePass = r.ok();
+    }
+
+    constexpr size_t renderFrameCount = 10;
+    for (size_t i = 0; i < renderFrameCount; ++i) {
         {
             const auto err = vvvv::ResetVkCommandBuffer(commandBuffer.value())();
             if (err.has()) {
@@ -384,6 +397,10 @@ vvvv::Error run()
         {
             const auto record = [&](auto commandBuffer) {
                 scenePass.record(commandBuffer);
+
+                if (i == renderFrameCount - 1) {
+                    capturePass.record(commandBuffer);
+                }
             };
 
             const auto err = vvvv::RecordToVkCommandBuffer(commandBuffer.value(), record)();
