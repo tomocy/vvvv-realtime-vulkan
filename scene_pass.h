@@ -1,10 +1,18 @@
 #pragma once
 
+#include <vulkan/vulkan_core.h>
+
 #include "error.h"
 #include "result.h"
 
 namespace vvvv {
-struct ScenePass { };
+struct ScenePass {
+public:
+    // NOLINTNEXTLINE(readability-convert-member-functions-to-static)
+    void record(VkCommandBuffer /* commandBuffer */) const noexcept
+    {
+    }
+};
 } // namespace vvvv
 
 namespace vvvv {
