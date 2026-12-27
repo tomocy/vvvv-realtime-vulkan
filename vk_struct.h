@@ -102,6 +102,11 @@ struct VkStructZeroTrait<VkMemoryAllocateInfo> {
 };
 
 template <>
+struct VkStructZeroTrait<VkBindBufferMemoryInfo> {
+    static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_BIND_BUFFER_MEMORY_INFO;
+};
+
+template <>
 struct VkStructZeroTrait<VkBindImageMemoryInfo> {
     static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO;
 };
