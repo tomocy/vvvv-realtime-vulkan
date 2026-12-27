@@ -6,6 +6,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"
+#include "scene_pass.h"
 #include "scoped.h"
 #include "vk_command.h"
 #include "vk_debug.h"
@@ -213,6 +214,7 @@ vvvv::Error run()
         auto r = vvvv::CreateVkCommandPool(device.value())
                      .with([&](auto& opts) noexcept {
                          opts.info.queueFamilyIndex = queueFamilyIndex;
+                         opts.info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
                          opts.allocator = allocator;
                      })();
         if (!r.isOK()) {
@@ -225,28 +227,89 @@ vvvv::Error run()
 
     vvvv::Scoped<VkCommandBuffer> commandBuffer {};
     {
-        constexpr auto record = [](auto /* commandBuffer */) {};
-
-        auto r = vvvv::AllocateRecordToVkCommandBuffer(device.value(), commandPool.value(), record)
-                     .with([](auto& opts) {
-                         opts.beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        auto r = vvvv::AllocateVkCommandBuffers(device.value(), commandPool.value())
+                     .with([&](auto& opts) {
+                         opts.allocator = allocator;
                      })();
         if (!r.isOK()) {
-            return vvvv::Error::wrap("allocating, recording to VkCommandBuffer", r.error());
+            return vvvv::Error::wrap("allocating VkCommandBuffer", r.error());
         }
 
-        commandBuffer = std::move(r.ok());
-        std::cout << "VkCommandBuffer: " << commandBuffer.value() << "\n";
+        assert(r.ok().value().size() == 1);
+        const auto vs = r.ok().release();
+        commandBuffer = vvvv::Scoped(vs[0], { .device = device.value(), .commandPool = commandPool.value() });
     }
-    {
-        const auto commandBuffers = std::to_array({ commandBuffer.value() });
 
-        const auto err = vvvv::ExecuteVkCommandBuffers(device.value(), queue)
-                             .with([&](auto& opts) {
-                                 opts.commandBuffers = commandBuffers;
-                             })();
-        if (err.has()) {
-            return vvvv::Error::wrap("executing VkCommandBuffers", err);
+    vvvv::Scoped<VkFence> fence {};
+    {
+        auto r = vvvv::CreateVkFence(device.value())();
+        if (!r.isOK()) {
+            return vvvv::Error::wrap("creating VkFence", r.error());
+        }
+
+        fence = std::move(r.ok());
+    }
+
+    vvvv::ScenePass scenePass {};
+    {
+        auto r = vvvv::CreateScenePass()();
+        if (!r.isOK()) {
+            return vvvv::Error::wrap("creating ScenePass", r.error());
+        }
+
+        scenePass = r.ok();
+    }
+    for (size_t i = 0; i < 10; ++i) {
+        {
+            const auto err = vvvv::ResetVkCommandBuffer(commandBuffer.value())();
+            if (err.has()) {
+                return vvvv::Error::wrap("resetting VkCommandBuffer", err);
+            }
+        }
+        {
+            const auto fences = std::to_array({ fence.value() });
+
+            const auto err = vvvv::ResetVkFences(device.value())
+                                 .with([&](auto& opts) {
+                                     opts.fences = fences;
+                                 })();
+            if (err.has()) {
+                return vvvv::Error::wrap("resetting VkFence", err);
+            }
+        }
+        {
+            const auto record = [&](auto commandBuffer) {
+                scenePass.record(commandBuffer);
+            };
+
+            const auto err = vvvv::RecordToVkCommandBuffer(commandBuffer.value(), record)();
+            if (err.has()) {
+                return vvvv::Error::wrap("recording to VkCommandBuffer", err);
+            }
+        }
+        {
+            const auto commandBuffers = std::to_array({ commandBuffer.value() });
+
+            const auto err = vvvv::SubmitToVkQueue(queue)
+                                 .with([&](auto& opts) {
+                                     opts.info.commandBufferCount = commandBuffers.size();
+                                     opts.info.pCommandBuffers = commandBuffers.data();
+                                     opts.fence = fence.value();
+                                 })();
+            if (err.has()) {
+                return vvvv::Error::wrap("submitting to VkQueue", err);
+            }
+        }
+        {
+            const auto fences = std::to_array({ fence.value() });
+
+            const auto err = vvvv::WaitForVkFences(device.value())
+                                 .with([&](auto& opts) {
+                                     opts.fences = fences;
+                                 })();
+            if (err.has()) {
+                return vvvv::Error::wrap("waiting for VkFence", err);
+            }
         }
     }
 
