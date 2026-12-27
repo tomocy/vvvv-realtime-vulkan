@@ -67,6 +67,27 @@ public:
 } // namespace vvvv
 
 namespace vvvv {
+template <>
+struct ScopedTrait<MappedVkDeviceMemory> {
+public:
+    struct Owner {
+        VkDevice device = VK_NULL_HANDLE;
+        VkDeviceMemory memory = VK_NULL_HANDLE;
+    };
+
+public:
+    static void drop(MappedVkDeviceMemory& memory, const Owner& owner)
+    {
+        if (memory.data == nullptr) {
+            return;
+        }
+
+        vkUnmapMemory(owner.device, owner.memory);
+    }
+};
+} // namespace vvvv
+
+namespace vvvv {
 struct FindVkDeviceMemoryTypeIndex {
 public:
     explicit FindVkDeviceMemoryTypeIndex(VkPhysicalDevice physicalDevice)
