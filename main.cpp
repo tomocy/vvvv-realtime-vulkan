@@ -9,6 +9,7 @@
 #include "error.h"
 #include "scene_pass.h"
 #include "scoped.h"
+#include "vk_barrier.h"
 #include "vk_command.h"
 #include "vk_debug.h"
 #include "vk_device.h"
@@ -190,6 +191,7 @@ vvvv::Error run()
                 v.shaderDrawParameters = VK_TRUE;
             });
             auto feature13 = vvvv::vkStructZero<VkPhysicalDeviceVulkan13Features>([](auto& v) {
+                v.synchronization2 = VK_TRUE;
                 v.dynamicRendering = VK_TRUE;
             });
 
@@ -396,6 +398,36 @@ vvvv::Error run()
         }
         {
             const auto record = [&](auto commandBuffer) {
+                if (i == 0) {
+                    const auto barriers = std::to_array({
+                        vvvv::vkStructZero<VkImageMemoryBarrier2>([&](auto& v) {
+                            v.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
+                            v.srcAccessMask = VK_ACCESS_2_NONE;
+                            v.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+                            v.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+                            v.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+                            v.newLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
+                            v.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+                            v.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+                            v.image = outputImage.value().value;
+                            v.subresourceRange = VkImageSubresourceRange {
+                                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                                .baseMipLevel = 0,
+                                .levelCount = 1,
+                                .baseArrayLayer = 0,
+                                .layerCount = 1,
+                            };
+                        }),
+                    });
+
+                    vvvv::VkPipelineBarrier()
+                        .with([&](auto& opts) {
+                            opts.info.imageMemoryBarrierCount = barriers.size();
+                            opts.info.pImageMemoryBarriers = barriers.data();
+                        })
+                        .record(commandBuffer);
+                }
+
                 scenePass.record(commandBuffer);
 
                 if (i == renderFrameCount - 1) {
