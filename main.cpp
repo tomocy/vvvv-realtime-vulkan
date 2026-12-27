@@ -250,7 +250,7 @@ vvvv::Error run()
                              opts.info.mipLevels = 1;
                              opts.info.arrayLayers = 1;
                              opts.info.samples = VK_SAMPLE_COUNT_1_BIT;
-                             opts.info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+                             opts.info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
                              opts.allocator = allocator;
                          })();
             if (!r.isOK()) {
@@ -369,12 +369,21 @@ vvvv::Error run()
 
     vvvv::CapturePass capturePass {};
     {
-        auto r = vvvv::CreateCapturePass()();
+        auto r = vvvv::CreateCapturePass()
+                     .with([&](auto& opts) noexcept {
+                         opts.physicalDevice = physicalDevice;
+                         opts.device = device.value();
+                         opts.image = outputImage.value().value;
+                         opts.imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
+                         opts.extent = VkExtent2D { .width = 512, .height = 512 };
+                         opts.bytesPerPixel = 4;
+                         opts.allocator = allocator;
+                     })();
         if (!r.isOK()) {
             return vvvv::Error::wrap("creating CapturePass", r.error());
         }
 
-        capturePass = r.ok();
+        capturePass = std::move(r.ok());
     }
 
     constexpr size_t renderFrameCount = 10;
@@ -431,7 +440,13 @@ vvvv::Error run()
                 scenePass.record(commandBuffer);
 
                 if (i == renderFrameCount - 1) {
-                    capturePass.record(commandBuffer);
+                    capturePass.record(
+                        commandBuffer,
+                        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+                        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT
+                    );
                 }
             };
 

@@ -92,6 +92,11 @@ struct VkStructZeroTrait<VkMemoryRequirements2> {
 };
 
 template <>
+struct VkStructZeroTrait<VkBufferMemoryRequirementsInfo2> {
+    static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_REQUIREMENTS_INFO_2;
+};
+
+template <>
 struct VkStructZeroTrait<VkImageMemoryRequirementsInfo2> {
     static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2;
 };
@@ -194,6 +199,11 @@ struct VkStructZeroTrait<VkPipelineDynamicStateCreateInfo> {
 template <>
 struct VkStructZeroTrait<VkGraphicsPipelineCreateInfo> {
     static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+};
+
+template <>
+struct VkStructZeroTrait<VkBufferMemoryBarrier2> {
+    static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2;
 };
 
 template <>
