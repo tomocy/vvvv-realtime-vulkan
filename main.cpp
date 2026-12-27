@@ -1,12 +1,15 @@
 #include <array>
+#include <cstddef>
 #include <iostream>
 #include <string>
 #include <utility>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
+#include "bmp.h"
 #include "capture_pass.h"
 #include "error.h"
+#include "file.h"
 #include "scene_pass.h"
 #include "scoped.h"
 #include "vk_barrier.h"
@@ -477,6 +480,24 @@ vvvv::Error run()
                                  })();
             if (err.has()) {
                 return vvvv::Error::wrap("waiting for VkFence", err);
+            }
+        }
+
+        if (i == renderFrameCount - 1) {
+            std::vector<std::byte> bmp {};
+            {
+                auto r = vvvv::BMPEncoder().encode(capturePass.pixels(), 512, 512, 4);
+                if (!r.isOK()) {
+                    return vvvv::Error::wrap("encoding the captured pixels to BMP", r.error());
+                }
+
+                bmp = std::move(r.ok());
+            }
+            {
+                const auto err = vvvv::FileWriter().write("output.bmp", bmp);
+                if (err.has()) {
+                    return vvvv::Error::wrap("writing output.bmp", err);
+                }
             }
         }
     }

@@ -1,8 +1,10 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <span>
 #include <utility>
 #include <vulkan/vulkan_core.h>
 
@@ -24,12 +26,14 @@ public:
         VkImage image,
         VkImageLayout imageLayout,
         VkExtent2D extent,
+        uint32_t bytesPerPixel,
         Scoped<OnVkDeviceMemory<VkBuffer>> stagingBuffer,
         Scoped<MappedVkDeviceMemory> stagingPixels
     )
         : image_(image)
         , imageLayout_(imageLayout)
         , extent_(extent)
+        , bytesPerPixel_(bytesPerPixel)
         , stagingBuffer_(std::move(stagingBuffer))
         , stagingPixels_(std::move(stagingPixels))
     {
@@ -139,10 +143,19 @@ public:
         }
     }
 
+    [[nodiscard]] std::span<const std::byte> pixels() const noexcept
+    {
+        return {
+            static_cast<const std::byte*>(stagingPixels_.value().data),
+            static_cast<size_t>(extent_.width) * extent_.height * bytesPerPixel_,
+        };
+    }
+
 private:
     VkImage image_ = VK_NULL_HANDLE;
     VkImageLayout imageLayout_ = VK_IMAGE_LAYOUT_UNDEFINED;
     VkExtent2D extent_ = {};
+    uint32_t bytesPerPixel_ = 0;
 
     Scoped<OnVkDeviceMemory<VkBuffer>> stagingBuffer_;
     Scoped<MappedVkDeviceMemory> stagingPixels_;
@@ -255,6 +268,7 @@ public:
                 image,
                 imageLayout,
                 extent,
+                bytesPerPixel,
                 std::move(stagingBuffer),
                 std::move(stagingPixels)
             )
