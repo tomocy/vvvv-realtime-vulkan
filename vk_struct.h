@@ -192,6 +192,16 @@ struct VkStructZeroTrait<VkGraphicsPipelineCreateInfo> {
 };
 
 template <>
+struct VkStructZeroTrait<VkImageMemoryBarrier2> {
+    static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+};
+
+template <>
+struct VkStructZeroTrait<VkDependencyInfo> {
+    static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+};
+
+template <>
 struct VkStructZeroTrait<VkRenderingInfo> {
     static constexpr VkStructureType sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
 };
