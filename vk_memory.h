@@ -60,6 +60,13 @@ public:
 } // namespace vvvv
 
 namespace vvvv {
+struct MappedVkDeviceMemory {
+public:
+    void* data = nullptr;
+};
+} // namespace vvvv
+
+namespace vvvv {
 struct FindVkDeviceMemoryTypeIndex {
 public:
     explicit FindVkDeviceMemoryTypeIndex(VkPhysicalDevice physicalDevice)
