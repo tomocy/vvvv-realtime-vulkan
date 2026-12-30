@@ -25,7 +25,7 @@ public:
     [[nodiscard]] Result::Either<std::tuple<VkPhysicalDevice, uint32_t>, Error> operator()() const noexcept
     {
         for (const auto& device : physicalDevices) {
-            const auto queueFamilyProps = vvvv::EnumerateVkQueueFamilyProperties(device)();
+            const auto queueFamilyProps = enumerateVkQueueFamilyProperties(device);
             for (uint32_t i = 0; i < queueFamilyProps.size(); ++i) {
                 const auto& props = queueFamilyProps[i];
 
