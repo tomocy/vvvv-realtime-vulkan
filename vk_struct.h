@@ -3,6 +3,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include "vk_struct_buffer.h" // IWYU pragma: export
+#include "vk_struct_command.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
 #include "vk_struct_fence.h" // IWYU pragma: export
 #include "vk_struct_image.h" // IWYU pragma: export
@@ -127,14 +128,6 @@ struct VkStructOptions<VkBindImageMemoryInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkBindImageMemoryInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkCommandPoolCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkCommandPoolCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO; };
     }
 };
 
