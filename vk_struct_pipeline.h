@@ -115,5 +115,13 @@ struct VkStructOptions<VkPipelineDynamicStateCreateInfo> {
     {
         return [](VkPipelineDynamicStateCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO; };
     }
+
+    static constexpr auto dynamicStates(std::span<const VkDynamicState> states) noexcept
+    {
+        return [states](VkPipelineDynamicStateCreateInfo& v) constexpr {
+            v.dynamicStateCount = static_cast<uint32_t>(states.size());
+            v.pDynamicStates = states.data();
+        };
+    }
 };
 } // namespace vvvv
