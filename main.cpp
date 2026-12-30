@@ -21,6 +21,7 @@
 #include "vk_command.h"
 #include "vk_debug.h"
 #include "vk_device.h"
+#include "vk_fence.h"
 #include "vk_instance.h"
 #include "vk_memory.h"
 #include "vk_pfn.h"

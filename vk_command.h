@@ -1,11 +1,9 @@
 #pragma once
 
-#include <array>
 #include <cassert>
 #include <concepts>
 #include <format>
 #include <functional>
-#include <span>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -14,8 +12,6 @@
 #include "error.h"
 #include "result.h"
 #include "scoped.h"
-#include "vk_fence.h"
-#include "vk_queue.h"
 #include "vk_result.h" // IWYU pragma: keep
 #include "vk_struct.h"
 
@@ -247,133 +243,6 @@ public:
 public:
     VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
     VkCommandBufferResetFlags flags = 0;
-};
-} // namespace vvvv
-
-namespace vvvv {
-template <typename R>
-    requires std::invocable<const R&, VkCommandBuffer>
-    && std::same_as<std::invoke_result_t<const R&, VkCommandBuffer>, void>
-struct AllocateRecordToVkCommandBuffer {
-public:
-    AllocateRecordToVkCommandBuffer(VkDevice device, VkCommandPool commandPool, R record) noexcept
-        : device(device)
-        , commandPool(commandPool)
-        , record(std::move(record))
-    {
-    }
-
-public:
-    [[nodiscard]] Result::Either<Scoped<VkCommandBuffer>, Error> operator()() const noexcept(std::is_nothrow_invocable_v<const R&, VkCommandBuffer>)
-    {
-        Scoped<VkCommandBuffer> commandBuffer {};
-        {
-            auto r = AllocateVkCommandBuffers(device, commandPool)
-                         .with([&](auto& opts) {
-                             opts.info.commandBufferCount = 1;
-                         })();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("allocating VkCommandBuffer", r.error()));
-            }
-
-            assert(r.ok().value().size() == 1);
-            const auto vs = r.ok().release();
-            commandBuffer = Scoped(vs[0], { .device = device, .commandPool = commandPool });
-        }
-
-        {
-            const auto err = RecordToVkCommandBuffer(commandBuffer.value(), record)
-                                 .with([&](auto& opts) {
-                                     opts.beginInfo = beginInfo;
-                                 })();
-            if (err.has()) {
-                return Result::Error(std::move(err));
-            }
-        }
-
-        return Result::OK(std::move(commandBuffer));
-    }
-
-public:
-    template <typename F>
-        requires std::invocable<F&, AllocateRecordToVkCommandBuffer&>
-        && std::same_as<std::invoke_result_t<F&, AllocateRecordToVkCommandBuffer&>, void>
-    AllocateRecordToVkCommandBuffer& with(F&& options) noexcept(std::is_nothrow_invocable_v<F&, AllocateRecordToVkCommandBuffer&>)
-    {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
-    }
-
-public:
-    VkDevice device = VK_NULL_HANDLE;
-    VkCommandPool commandPool = VK_NULL_HANDLE;
-    VkCommandBufferBeginInfo beginInfo = vkStruct<VkCommandBufferBeginInfo>();
-    R record;
-};
-} // namespace vvvv
-
-namespace vvvv {
-struct ExecuteVkCommandBuffers {
-public:
-    explicit ExecuteVkCommandBuffers(VkDevice device, VkQueue queue) noexcept
-        : device(device)
-        , queue(queue)
-    {
-    }
-
-public:
-    [[nodiscard]] Error operator()() const noexcept
-    {
-        Scoped<VkFence> fence {};
-        {
-            auto r = CreateVkFence(device)();
-            if (!r.isOK()) {
-                return Error::wrap("creating VkFence", r.error());
-            }
-
-            fence = std::move(r.ok());
-        }
-
-        {
-            const auto err = SubmitToVkQueue(queue)
-                                 .with([&](auto& opts) {
-                                     opts.info.commandBufferCount = commandBuffers.size();
-                                     opts.info.pCommandBuffers = commandBuffers.data();
-                                     opts.fence = fence.value();
-                                 })();
-            if (err.has()) {
-                return Error::wrap("submitting to VkQueue", err);
-            }
-        }
-        {
-            const auto fences = std::to_array({ fence.value() });
-
-            const auto err = WaitForVkFences(device)
-                                 .with([&](auto& opts) {
-                                     opts.fences = fences;
-                                 })();
-            if (err.has()) {
-                return Error::wrap("waiting for VkFence", err);
-            }
-        }
-
-        return Error::none();
-    }
-
-public:
-    template <typename F>
-        requires std::invocable<F&, ExecuteVkCommandBuffers&>
-        && std::same_as<std::invoke_result_t<F&, ExecuteVkCommandBuffers&>, void>
-    ExecuteVkCommandBuffers& with(F&& options) noexcept(std::is_nothrow_invocable_v<F&, ExecuteVkCommandBuffers&>)
-    {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
-    }
-
-public:
-    VkDevice device = VK_NULL_HANDLE;
-    VkQueue queue = VK_NULL_HANDLE;
-    std::span<const VkCommandBuffer> commandBuffers;
 };
 } // namespace vvvv
 
