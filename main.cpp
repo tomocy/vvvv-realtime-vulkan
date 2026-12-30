@@ -312,12 +312,9 @@ vvvv::Error run()
                 }),
             });
 
-            const auto err = vvvv::BindVkImageMemory(device.value())
-                                 .with([&](auto& opts) {
-                                     opts.infos = infos;
-                                 })();
-            if (err.has()) {
-                return vvvv::Error::wrap("binding VkImage memory for output image", err);
+            const auto r = vkBindImageMemory2(device.value(), infos.size(), infos.data());
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("binding VkImage memory for output image", vvvv::vkResultError(r));
             }
         }
 
