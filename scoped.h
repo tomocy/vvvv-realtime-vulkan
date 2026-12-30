@@ -1,6 +1,7 @@
 #pragma once
 
 #include "scoped_buffer.h" // IWYU pragma: export
+#include "scoped_command.h" // IWYU pragma: export
 #include "scoped_core.h" // IWYU pragma: export
 #include "scoped_fence.h" // IWYU pragma: export
 #include "scoped_image.h" // IWYU pragma: export
