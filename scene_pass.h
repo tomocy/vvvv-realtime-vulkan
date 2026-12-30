@@ -48,10 +48,9 @@ public:
 
         const auto info = vkStruct<VkRenderingInfo>(
             VkStructOptions<VkRenderingInfo>::plain(),
+            VkStructOptions<VkRenderingInfo>::colorAttachments(colorAttachments),
             [&](auto& v) {
                 v.renderArea.extent = renderExtent;
-                v.colorAttachmentCount = colorAttachments.size();
-                v.pColorAttachments = colorAttachments.data();
             }
         );
 
