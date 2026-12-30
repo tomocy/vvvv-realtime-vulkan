@@ -88,13 +88,14 @@ public:
                 }),
             });
 
-            const auto info = vkStruct<VkCopyImageToBufferInfo2>([&](auto& v) {
-                v.srcImage = image_;
-                v.srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-                v.dstBuffer = stagingBuffer_.value().value;
-                v.regionCount = regions.size();
-                v.pRegions = regions.data();
-            });
+            const auto info = vkStruct<VkCopyImageToBufferInfo2>(
+                VkStructOptions<VkCopyImageToBufferInfo2>::regions(regions),
+                [&](auto& v) {
+                    v.srcImage = image_;
+                    v.srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+                    v.dstBuffer = stagingBuffer_.value().value;
+                }
+            );
 
             vkCmdCopyImageToBuffer2(commandBuffer, &info);
         }
