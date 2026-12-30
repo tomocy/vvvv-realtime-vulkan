@@ -4,14 +4,12 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
+#include <span>
 #include <type_traits>
 #include <utility>
-#include <vector>
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"
-#include "file.h"
 #include "result.h"
 #include "scoped.h"
 #include "vk_result.h"
@@ -73,18 +71,8 @@ public:
 
         Scoped<VkShaderModule> vertexShaderModule {};
         {
-            std::vector<std::byte> code {};
-            {
-                auto r = FileReader().read(vertexShaderFilepath);
-                if (!r.isOK()) {
-                    return Result::Error(Error::wrap("reading vertex shader file", r.error()));
-                }
-
-                code = std::move(r.ok());
-            }
-
             const auto info = vkStruct<VkShaderModuleCreateInfo>(
-                VkStructOptions<VkShaderModuleCreateInfo>::code(code)
+                VkStructOptions<VkShaderModuleCreateInfo>::code(vertexShaderCode)
             );
 
             VkShaderModule h = VK_NULL_HANDLE;
@@ -98,18 +86,8 @@ public:
 
         Scoped<VkShaderModule> fragmentShaderModule {};
         {
-            std::vector<std::byte> code {};
-            {
-                auto r = FileReader().read(fragmentShaderFilepath);
-                if (!r.isOK()) {
-                    return Result::Error(Error::wrap("reading fragment shader file", r.error()));
-                }
-
-                code = std::move(r.ok());
-            }
-
             const auto info = vkStruct<VkShaderModuleCreateInfo>(
-                VkStructOptions<VkShaderModuleCreateInfo>::code(code)
+                VkStructOptions<VkShaderModuleCreateInfo>::code(fragmentShaderCode)
             );
 
             VkShaderModule h = VK_NULL_HANDLE;
@@ -180,10 +158,10 @@ public:
 public:
     VkDevice device = VK_NULL_HANDLE;
 
-    std::filesystem::path vertexShaderFilepath;
+    std::span<const std::byte> vertexShaderCode;
     const char* vertexShaderEntryPoint = "main";
 
-    std::filesystem::path fragmentShaderFilepath;
+    std::span<const std::byte> fragmentShaderCode;
     const char* fragmentShaderEntryPoint = "main";
 
     VkPipelineVertexInputStateCreateInfo vertexInputState = vkStruct<VkPipelineVertexInputStateCreateInfo>();

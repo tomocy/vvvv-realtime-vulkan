@@ -2,12 +2,15 @@
 
 #include <array>
 #include <concepts>
+#include <cstddef>
 #include <functional>
 #include <type_traits>
 #include <utility>
+#include <vector>
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"
+#include "file.h"
 #include "graphics_kernel.h"
 #include "result.h"
 #include "scoped.h"
@@ -105,6 +108,26 @@ public:
 
         GraphicsKernel triangleKernel {};
         {
+            std::vector<std::byte> vertexShaderCode {};
+            {
+                auto r = FileReader().read("build/shader/triangle.vertex.spv");
+                if (!r.isOK()) {
+                    return Result::Error(Error::wrap("reading vertex shader file for triangle", r.error()));
+                }
+
+                vertexShaderCode = std::move(r.ok());
+            }
+
+            std::vector<std::byte> fragmentShaderCode {};
+            {
+                auto r = FileReader().read("build/shader/triangle.fragment.spv");
+                if (!r.isOK()) {
+                    return Result::Error(Error::wrap("reading fragment shader file for triangle", r.error()));
+                }
+
+                fragmentShaderCode = std::move(r.ok());
+            }
+
             const auto dynamicState = std::to_array({
                 VK_DYNAMIC_STATE_VIEWPORT,
                 VK_DYNAMIC_STATE_SCISSOR,
@@ -125,8 +148,8 @@ public:
             });
 
             auto r = CreateGraphicsKernel(device).with([&](auto& opts) {
-                opts.vertexShaderFilepath = "build/shader/triangle.vertex.spv";
-                opts.fragmentShaderFilepath = "build/shader/triangle.fragment.spv";
+                opts.vertexShaderCode = vertexShaderCode;
+                opts.fragmentShaderCode = fragmentShaderCode;
                 opts.viewportState.viewportCount = 1;
                 opts.viewportState.scissorCount = 1;
                 opts.dynamicState.dynamicStateCount = dynamicState.size();
