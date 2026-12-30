@@ -11,6 +11,13 @@ struct VkStructOptions<VkRenderingInfo> {
     {
         return [](VkRenderingInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_RENDERING_INFO; };
     }
+
+    static constexpr auto plain() noexcept
+    {
+        return [](VkRenderingInfo& v) constexpr {
+            v.layerCount = 1;
+        };
+    }
 };
 
 template <>
