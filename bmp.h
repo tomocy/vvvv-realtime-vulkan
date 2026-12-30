@@ -27,7 +27,7 @@ static_assert(offsetof(BMPFileHeader, reserved2) == 8);
 static_assert(offsetof(BMPFileHeader, dataOffset) == 10);
 static_assert(sizeof(BMPFileHeader) == 14);
 
-enum class BMPDIBHeaderType {
+enum class BMPDIBHeaderType : std::uint8_t {
     info,
 };
 
