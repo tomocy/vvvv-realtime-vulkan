@@ -4,7 +4,6 @@
 #include <format>
 #include <iostream>
 #include <string>
-#include <tuple>
 #include <utility>
 #include <vector>
 #include <vulkan/vk_platform.h>
@@ -20,6 +19,7 @@
 #include "vk_device.h"
 #include "vk_memory.h"
 #include "vk_pfn.h"
+#include "vk_queue.h"
 #include "vk_result.h"
 #include "vk_struct.h"
 
@@ -171,15 +171,22 @@ vvvv::Error run()
             physicalDevices = std::move(r.ok());
         }
         {
-            auto r = vvvv::FindVkPhysicalDevice(physicalDevices)
-                         .with([](auto& opts) noexcept {
-                             opts.queueFlags = VK_QUEUE_GRAPHICS_BIT;
-                         })();
-            if (!r.isOK()) {
-                return vvvv::Error::wrap("finding VkPhysicalDevice", r.error());
+            const auto queueFlags = static_cast<VkQueueFlags>(VK_QUEUE_GRAPHICS_BIT);
+            for (const auto& device : physicalDevices) {
+                const auto props = vvvv::enumerateVkQueueFamilyProperties(device);
+                const auto r = vvvv::findVkQueueFamilyIndex(props, queueFlags);
+                if (r.has_value()) {
+                    physicalDevice = device;
+                    queueFamilyIndex = *r;
+                    break;
+                }
             }
-
-            std::tie(physicalDevice, queueFamilyIndex) = r.ok();
+            if (physicalDevice == VK_NULL_HANDLE) {
+                return vvvv::Error::wrap(
+                    "finding VkPhysicalDevice",
+                    vvvv::Error(std::format("no suitable device (queueFlags: {})", queueFlags))
+                );
+            }
         }
 
         std::cout << "VkPhysicalDevice: " << physicalDevice << "\n";
