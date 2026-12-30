@@ -2,6 +2,7 @@
 
 #include <vulkan/vulkan_core.h>
 
+#include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
 
 namespace vvvv {
@@ -66,14 +67,6 @@ struct VkStructOptions<VkDeviceQueueCreateInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkDeviceQueueCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkBufferCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkBufferCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO; };
     }
 };
 
