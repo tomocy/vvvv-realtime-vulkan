@@ -55,7 +55,7 @@ public:
     }
 
 public:
-    const T& value() const { return value_; }
+    [[nodiscard]] const T& value() const noexcept { return value_; }
 
     T release()
     {
