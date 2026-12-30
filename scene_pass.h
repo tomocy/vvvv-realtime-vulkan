@@ -8,10 +8,10 @@
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"
+#include "graphics_kernel.h"
 #include "result.h"
 #include "scoped.h"
 #include "vk_command.h"
-#include "vk_graphics.h"
 #include "vk_result.h"
 #include "vk_struct.h"
 
@@ -22,7 +22,7 @@ public:
 
     ScenePass(
         Scoped<VkImageView> outputImageView,
-        VkGraphicsKernel triangleKernel
+        GraphicsKernel triangleKernel
     )
         : outputImageView_(std::move(outputImageView))
         , triangleKernel_(std::move(triangleKernel))
@@ -73,7 +73,7 @@ public:
 private:
     Scoped<VkImageView> outputImageView_;
 
-    VkGraphicsKernel triangleKernel_;
+    GraphicsKernel triangleKernel_;
 };
 } // namespace vvvv
 
@@ -103,7 +103,7 @@ public:
             outputImageView = Scoped(h, { .device = device, .allocator = allocator });
         }
 
-        VkGraphicsKernel triangleKernel {};
+        GraphicsKernel triangleKernel {};
         {
             const auto dynamicState = std::to_array({
                 VK_DYNAMIC_STATE_VIEWPORT,
@@ -124,7 +124,7 @@ public:
                 VK_FORMAT_B8G8R8A8_UNORM,
             });
 
-            auto r = CreateVkGraphicsKernel(device).with([&](auto& opts) {
+            auto r = CreateGraphicsKernel(device).with([&](auto& opts) {
                 opts.vertexShaderFilepath = "build/shader/triangle.vertex.spv";
                 opts.fragmentShaderFilepath = "build/shader/triangle.fragment.spv";
                 opts.viewportState.viewportCount = 1;
@@ -138,7 +138,7 @@ public:
                 opts.allocator = allocator;
             })();
             if (!r.isOK()) {
-                return Result::Error(Error::wrap("creating VkGraphicsKernel for triangle", r.error()));
+                return Result::Error(Error::wrap("creating GraphicsKernel for triangle", r.error()));
             }
 
             triangleKernel = std::move(r.ok());

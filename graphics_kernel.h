@@ -18,11 +18,11 @@
 #include "vk_struct.h"
 
 namespace vvvv {
-struct VkGraphicsKernel {
+struct GraphicsKernel {
 public:
-    VkGraphicsKernel() = default;
+    GraphicsKernel() = default;
 
-    VkGraphicsKernel(Scoped<VkPipelineLayout> pipelineLayout, Scoped<VkPipeline> pipeline)
+    GraphicsKernel(Scoped<VkPipelineLayout> pipelineLayout, Scoped<VkPipeline> pipeline)
         : pipelineLayout_(std::move(pipelineLayout))
         , pipeline_(std::move(pipeline))
     {
@@ -48,15 +48,15 @@ private:
 } // namespace vvvv
 
 namespace vvvv {
-struct CreateVkGraphicsKernel {
+struct CreateGraphicsKernel {
 public:
-    explicit CreateVkGraphicsKernel(VkDevice device)
+    explicit CreateGraphicsKernel(VkDevice device)
         : device(device)
     {
     }
 
 public:
-    Result::Either<VkGraphicsKernel, Error> operator()() const
+    Result::Either<GraphicsKernel, Error> operator()() const
     {
         Scoped<VkPipelineLayout> pipelineLayout {};
         {
@@ -160,7 +160,7 @@ public:
         }
 
         return Result::OK(
-            VkGraphicsKernel(
+            GraphicsKernel(
                 std::move(pipelineLayout),
                 std::move(pipeline)
             )
@@ -169,9 +169,9 @@ public:
 
 public:
     template <typename F>
-        requires std::invocable<F&, CreateVkGraphicsKernel&>
-        && std::same_as<std::invoke_result_t<F&, CreateVkGraphicsKernel&>, void>
-    CreateVkGraphicsKernel& with(F&& f) noexcept(std::is_nothrow_invocable_v<F&, CreateVkGraphicsKernel&>)
+        requires std::invocable<F&, CreateGraphicsKernel&>
+        && std::same_as<std::invoke_result_t<F&, CreateGraphicsKernel&>, void>
+    CreateGraphicsKernel& with(F&& f) noexcept(std::is_nothrow_invocable_v<F&, CreateGraphicsKernel&>)
     {
         std::invoke(std::forward<F>(f), *this);
         return *this;
