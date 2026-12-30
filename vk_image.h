@@ -64,7 +64,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkImageCreateInfo info = vkStructZero<VkImageCreateInfo>();
+    VkImageCreateInfo info = vkStruct<VkImageCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv
@@ -122,7 +122,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkImageViewCreateInfo info = vkStructZero<VkImageViewCreateInfo>();
+    VkImageViewCreateInfo info = vkStruct<VkImageViewCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

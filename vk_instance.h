@@ -57,7 +57,7 @@ public:
     }
 
 public:
-    VkInstanceCreateInfo info = vkStructZero<VkInstanceCreateInfo>();
+    VkInstanceCreateInfo info = vkStruct<VkInstanceCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

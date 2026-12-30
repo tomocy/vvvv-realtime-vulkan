@@ -26,6 +26,6 @@ public:
     }
 
 public:
-    VkCopyImageToBufferInfo2 info = vkStructZero<VkCopyImageToBufferInfo2>();
+    VkCopyImageToBufferInfo2 info = vkStruct<VkCopyImageToBufferInfo2>();
 };
 } // namespace vvvv

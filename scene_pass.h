@@ -35,7 +35,7 @@ public:
         const auto renderExtent = VkExtent2D { .width = 512, .height = 512 };
 
         const auto colorAttachments = std::to_array({
-            vkStructZero<VkRenderingAttachmentInfo>([&](auto& v) {
+            vkStruct<VkRenderingAttachmentInfo>([&](auto& v) {
                 v.imageView = outputImageView_.value();
                 v.imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
                 v.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;

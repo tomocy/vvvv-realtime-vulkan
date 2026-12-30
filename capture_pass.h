@@ -60,7 +60,7 @@ public:
 
         {
             const auto barriers = std::to_array({
-                vkStructZero<VkImageMemoryBarrier2>([&](auto& v) {
+                vkStruct<VkImageMemoryBarrier2>([&](auto& v) {
                     v.srcStageMask = srcStageMask;
                     v.srcAccessMask = srcAccessMask;
                     v.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
@@ -83,7 +83,7 @@ public:
         }
         {
             const auto regions = std::to_array({
-                vkStructZero<VkBufferImageCopy2>([&](auto& v) {
+                vkStruct<VkBufferImageCopy2>([&](auto& v) {
                     v.imageSubresource = VkImageSubresourceLayers {
                         .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
                         .mipLevel = 0,
@@ -106,7 +106,7 @@ public:
         }
         {
             const auto bufferBarriers = std::to_array({
-                vkStructZero<VkBufferMemoryBarrier2>([&](auto& v) {
+                vkStruct<VkBufferMemoryBarrier2>([&](auto& v) {
                     v.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
                     v.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
                     v.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT;
@@ -120,7 +120,7 @@ public:
             });
 
             const auto imageBarriers = std::to_array({
-                vkStructZero<VkImageMemoryBarrier2>([&](auto& v) {
+                vkStruct<VkImageMemoryBarrier2>([&](auto& v) {
                     v.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
                     v.srcAccessMask = VK_ACCESS_2_NONE;
                     v.dstStageMask = dstStageMask;
@@ -189,8 +189,8 @@ public:
 
             Scoped<VkDeviceMemory> memory {};
             {
-                auto reqs = vkStructZero<VkMemoryRequirements2>();
-                const auto info = vkStructZero<VkBufferMemoryRequirementsInfo2>([&](auto& v) {
+                auto reqs = vkStruct<VkMemoryRequirements2>();
+                const auto info = vkStruct<VkBufferMemoryRequirementsInfo2>([&](auto& v) {
                     v.buffer = buffer.value();
                 });
                 vkGetBufferMemoryRequirements2(device, &info, &reqs);
@@ -225,7 +225,7 @@ public:
             }
             {
                 const auto infos = std::to_array({
-                    vkStructZero<VkBindBufferMemoryInfo>([&](auto& v) {
+                    vkStruct<VkBindBufferMemoryInfo>([&](auto& v) {
                         v.buffer = buffer.value();
                         v.memory = memory.value();
                     }),

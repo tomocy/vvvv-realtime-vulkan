@@ -64,7 +64,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkShaderModuleCreateInfo info = vkStructZero<VkShaderModuleCreateInfo>();
+    VkShaderModuleCreateInfo info = vkStruct<VkShaderModuleCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

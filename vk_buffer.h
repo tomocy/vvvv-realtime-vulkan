@@ -65,7 +65,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkBufferCreateInfo info = vkStructZero<VkBufferCreateInfo>();
+    VkBufferCreateInfo info = vkStruct<VkBufferCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

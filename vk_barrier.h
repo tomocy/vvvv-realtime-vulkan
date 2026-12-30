@@ -26,6 +26,6 @@ public:
     }
 
 public:
-    VkDependencyInfo info = vkStructZero<VkDependencyInfo>();
+    VkDependencyInfo info = vkStruct<VkDependencyInfo>();
 };
 } // namespace vvvv

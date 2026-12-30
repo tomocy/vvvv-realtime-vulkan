@@ -68,7 +68,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkFenceCreateInfo info = vkStructZero<VkFenceCreateInfo>();
+    VkFenceCreateInfo info = vkStruct<VkFenceCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

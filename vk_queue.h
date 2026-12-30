@@ -26,7 +26,7 @@ public:
         uint32_t count = 0;
         vkGetPhysicalDeviceQueueFamilyProperties2(physicalDevice, &count, nullptr);
 
-        std::vector<VkQueueFamilyProperties2> props(count, vkStructZero<VkQueueFamilyProperties2>());
+        std::vector<VkQueueFamilyProperties2> props(count, vkStruct<VkQueueFamilyProperties2>());
         vkGetPhysicalDeviceQueueFamilyProperties2(physicalDevice, &count, props.data());
 
         return props;
@@ -77,7 +77,7 @@ public:
 
 public:
     VkQueue queue = VK_NULL_HANDLE;
-    VkSubmitInfo info = vkStructZero<VkSubmitInfo>();
+    VkSubmitInfo info = vkStruct<VkSubmitInfo>();
     VkFence fence = VK_NULL_HANDLE;
 };
 } // namespace vvvv

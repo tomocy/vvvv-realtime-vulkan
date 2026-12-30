@@ -64,7 +64,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkPipelineLayoutCreateInfo info = vkStructZero<VkPipelineLayoutCreateInfo>();
+    VkPipelineLayoutCreateInfo info = vkStruct<VkPipelineLayoutCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv
@@ -123,7 +123,7 @@ public:
 public:
     VkDevice device = VK_NULL_HANDLE;
     VkPipelineCache pipelineCache = VK_NULL_HANDLE;
-    VkGraphicsPipelineCreateInfo info = vkStructZero<VkGraphicsPipelineCreateInfo>();
+    VkGraphicsPipelineCreateInfo info = vkStruct<VkGraphicsPipelineCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

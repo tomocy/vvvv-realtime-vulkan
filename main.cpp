@@ -89,7 +89,7 @@ vvvv::Error run()
 
     vvvv::Scoped<VkInstance> instance {};
     {
-        const auto appInfo = vvvv::vkStructZero<VkApplicationInfo>([](auto& v) {
+        const auto appInfo = vvvv::vkStruct<VkApplicationInfo>([](auto& v) {
             v.pApplicationName = "vvvv";
             v.apiVersion = VK_MAKE_API_VERSION(0, 1, 4, 0);
         });
@@ -195,16 +195,16 @@ vvvv::Error run()
     VkQueue queue {};
     {
         {
-            auto feature11 = vvvv::vkStructZero<VkPhysicalDeviceVulkan11Features>([](auto& v) {
+            auto feature11 = vvvv::vkStruct<VkPhysicalDeviceVulkan11Features>([](auto& v) {
                 v.shaderDrawParameters = VK_TRUE;
             });
-            auto feature13 = vvvv::vkStructZero<VkPhysicalDeviceVulkan13Features>([](auto& v) {
+            auto feature13 = vvvv::vkStruct<VkPhysicalDeviceVulkan13Features>([](auto& v) {
                 v.synchronization2 = VK_TRUE;
                 v.dynamicRendering = VK_TRUE;
             });
 
             const float queuePriority = 1.0;
-            const auto queueCreateInfo = vvvv::vkStructZero<VkDeviceQueueCreateInfo>([&](auto& v) {
+            const auto queueCreateInfo = vvvv::vkStruct<VkDeviceQueueCreateInfo>([&](auto& v) {
                 v.queueFamilyIndex = queueFamilyIndex;
                 v.queueCount = 1;
                 v.pQueuePriorities = &queuePriority;
@@ -270,8 +270,8 @@ vvvv::Error run()
 
         vvvv::Scoped<VkDeviceMemory> memory {};
         {
-            auto reqs = vvvv::vkStructZero<VkMemoryRequirements2>();
-            const auto info = vvvv::vkStructZero<VkImageMemoryRequirementsInfo2>([&](auto& v) {
+            auto reqs = vvvv::vkStruct<VkMemoryRequirements2>();
+            const auto info = vvvv::vkStruct<VkImageMemoryRequirementsInfo2>([&](auto& v) {
                 v.image = image.value();
             });
             vkGetImageMemoryRequirements2(device.value(), &info, &reqs);
@@ -305,7 +305,7 @@ vvvv::Error run()
         }
         {
             const auto infos = std::to_array({
-                vvvv::vkStructZero<VkBindImageMemoryInfo>([&](auto& v) {
+                vvvv::vkStruct<VkBindImageMemoryInfo>([&](auto& v) {
                     v.image = image.value();
                     v.memory = memory.value();
                 }),
@@ -417,7 +417,7 @@ vvvv::Error run()
             const auto record = [&](auto commandBuffer) {
                 if (i == 0) {
                     const auto barriers = std::to_array({
-                        vvvv::vkStructZero<VkImageMemoryBarrier2>([&](auto& v) {
+                        vvvv::vkStruct<VkImageMemoryBarrier2>([&](auto& v) {
                             v.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
                             v.srcAccessMask = VK_ACCESS_2_NONE;
                             v.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;

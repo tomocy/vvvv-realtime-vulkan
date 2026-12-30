@@ -125,12 +125,12 @@ public:
         Scoped<VkPipeline> pipeline {};
         {
             const auto stages = std::to_array({
-                vkStructZero<VkPipelineShaderStageCreateInfo>([&](auto& v) {
+                vkStruct<VkPipelineShaderStageCreateInfo>([&](auto& v) {
                     v.stage = VK_SHADER_STAGE_VERTEX_BIT;
                     v.module = vertexShaderModule.value();
                     v.pName = vertexShaderEntryPoint;
                 }),
-                vkStructZero<VkPipelineShaderStageCreateInfo>([&](auto& v) {
+                vkStruct<VkPipelineShaderStageCreateInfo>([&](auto& v) {
                     v.stage = VK_SHADER_STAGE_FRAGMENT_BIT;
                     v.module = fragmentShaderModule.value();
                     v.pName = fragmentShaderEntryPoint;
@@ -185,24 +185,24 @@ public:
     std::filesystem::path fragmentShaderFilepath;
     const char* fragmentShaderEntryPoint = "main";
 
-    VkPipelineVertexInputStateCreateInfo vertexInputState = vkStructZero<VkPipelineVertexInputStateCreateInfo>();
+    VkPipelineVertexInputStateCreateInfo vertexInputState = vkStruct<VkPipelineVertexInputStateCreateInfo>();
 
-    VkPipelineInputAssemblyStateCreateInfo inputAssemblyState = vkStructZero<VkPipelineInputAssemblyStateCreateInfo>([](auto& v) {
+    VkPipelineInputAssemblyStateCreateInfo inputAssemblyState = vkStruct<VkPipelineInputAssemblyStateCreateInfo>([](auto& v) {
         v.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
     });
 
-    VkPipelineViewportStateCreateInfo viewportState = vkStructZero<VkPipelineViewportStateCreateInfo>();
+    VkPipelineViewportStateCreateInfo viewportState = vkStruct<VkPipelineViewportStateCreateInfo>();
 
-    VkPipelineRasterizationStateCreateInfo rasterizationState = vkStructZero<VkPipelineRasterizationStateCreateInfo>([](auto& v) {
+    VkPipelineRasterizationStateCreateInfo rasterizationState = vkStruct<VkPipelineRasterizationStateCreateInfo>([](auto& v) {
         v.lineWidth = 1.0;
     });
 
-    VkPipelineMultisampleStateCreateInfo multisampleState = vkStructZero<VkPipelineMultisampleStateCreateInfo>([](auto& v) {
+    VkPipelineMultisampleStateCreateInfo multisampleState = vkStruct<VkPipelineMultisampleStateCreateInfo>([](auto& v) {
         v.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
     });
 
-    VkPipelineColorBlendStateCreateInfo colorBlendState = vkStructZero<VkPipelineColorBlendStateCreateInfo>();
-    VkPipelineDynamicStateCreateInfo dynamicState = vkStructZero<VkPipelineDynamicStateCreateInfo>();
+    VkPipelineColorBlendStateCreateInfo colorBlendState = vkStruct<VkPipelineColorBlendStateCreateInfo>();
+    VkPipelineDynamicStateCreateInfo dynamicState = vkStruct<VkPipelineDynamicStateCreateInfo>();
 
     VkAllocationCallbacks* allocator = nullptr;
 };

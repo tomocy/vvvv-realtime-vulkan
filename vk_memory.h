@@ -103,7 +103,7 @@ public:
     {
         VkPhysicalDeviceMemoryProperties props {};
         {
-            auto props2 = vkStructZero<VkPhysicalDeviceMemoryProperties2>();
+            auto props2 = vkStruct<VkPhysicalDeviceMemoryProperties2>();
             vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &props2);
             props = props2.memoryProperties;
         }
@@ -162,7 +162,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkMemoryAllocateInfo info = vkStructZero<VkMemoryAllocateInfo>();
+    VkMemoryAllocateInfo info = vkStruct<VkMemoryAllocateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

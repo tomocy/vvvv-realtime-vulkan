@@ -142,7 +142,7 @@ public:
 
 public:
     VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
-    VkDeviceCreateInfo info = vkStructZero<VkDeviceCreateInfo>();
+    VkDeviceCreateInfo info = vkStruct<VkDeviceCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv

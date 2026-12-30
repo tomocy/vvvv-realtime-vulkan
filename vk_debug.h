@@ -84,7 +84,7 @@ public:
 public:
     VkInstance instance = VK_NULL_HANDLE;
 
-    VkDebugUtilsMessengerCreateInfoEXT info = vkStructZero<VkDebugUtilsMessengerCreateInfoEXT>();
+    VkDebugUtilsMessengerCreateInfoEXT info = vkStruct<VkDebugUtilsMessengerCreateInfoEXT>();
 
     VkAllocationCallbacks* allocator = nullptr;
 

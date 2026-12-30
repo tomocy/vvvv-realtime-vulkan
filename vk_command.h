@@ -72,7 +72,7 @@ public:
 
 public:
     VkDevice device = VK_NULL_HANDLE;
-    VkCommandPoolCreateInfo info = vkStructZero<VkCommandPoolCreateInfo>();
+    VkCommandPoolCreateInfo info = vkStruct<VkCommandPoolCreateInfo>();
     VkAllocationCallbacks* allocator = nullptr;
 };
 } // namespace vvvv
@@ -155,7 +155,7 @@ public:
     VkDevice device = VK_NULL_HANDLE;
     VkCommandPool commandPool = VK_NULL_HANDLE;
 
-    VkCommandBufferAllocateInfo info = vkStructZero<VkCommandBufferAllocateInfo>([](auto& v) {
+    VkCommandBufferAllocateInfo info = vkStruct<VkCommandBufferAllocateInfo>([](auto& v) {
         v.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
         v.commandBufferCount = 1;
     });
@@ -210,7 +210,7 @@ public:
 
 public:
     VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
-    VkCommandBufferBeginInfo beginInfo = vkStructZero<VkCommandBufferBeginInfo>();
+    VkCommandBufferBeginInfo beginInfo = vkStruct<VkCommandBufferBeginInfo>();
     R record;
 };
 } // namespace vvvv
@@ -307,7 +307,7 @@ public:
 public:
     VkDevice device = VK_NULL_HANDLE;
     VkCommandPool commandPool = VK_NULL_HANDLE;
-    VkCommandBufferBeginInfo beginInfo = vkStructZero<VkCommandBufferBeginInfo>();
+    VkCommandBufferBeginInfo beginInfo = vkStruct<VkCommandBufferBeginInfo>();
     R record;
 };
 } // namespace vvvv
@@ -412,7 +412,7 @@ public:
     }
 
 public:
-    VkRenderingInfo info = vkStructZero<VkRenderingInfo>([](auto& v) {
+    VkRenderingInfo info = vkStruct<VkRenderingInfo>([](auto& v) {
         v.layerCount = 1;
     });
 
