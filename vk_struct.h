@@ -7,6 +7,7 @@
 #include "vk_struct_command.h" // IWYU pragma: export
 #include "vk_struct_copy.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
+#include "vk_struct_debug.h" // IWYU pragma: export
 #include "vk_struct_fence.h" // IWYU pragma: export
 #include "vk_struct_image.h" // IWYU pragma: export
 #include "vk_struct_instance.h" // IWYU pragma: export
@@ -17,14 +18,6 @@
 #include "vk_struct_shader.h" // IWYU pragma: export
 
 namespace vvvv {
-template <>
-struct VkStructOptions<VkDebugUtilsMessengerCreateInfoEXT> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkDebugUtilsMessengerCreateInfoEXT& v) constexpr { v.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT; };
-    }
-};
-
 template <>
 struct VkStructOptions<VkQueueFamilyProperties2> {
     static constexpr auto sType() noexcept
