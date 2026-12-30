@@ -71,10 +71,9 @@ public:
                 }),
             });
 
-            const auto info = vkStruct<VkDependencyInfo>([&](auto& v) {
-                v.imageMemoryBarrierCount = barriers.size();
-                v.pImageMemoryBarriers = barriers.data();
-            });
+            const auto info = vkStruct<VkDependencyInfo>(
+                VkStructOptions<VkDependencyInfo>::imageMemoryBarriers(barriers)
+            );
 
             vkCmdPipelineBarrier2(commandBuffer, &info);
         }
@@ -129,12 +128,10 @@ public:
                 }),
             });
 
-            const auto info = vkStruct<VkDependencyInfo>([&](auto& v) {
-                v.bufferMemoryBarrierCount = bufferBarriers.size();
-                v.pBufferMemoryBarriers = bufferBarriers.data();
-                v.imageMemoryBarrierCount = imageBarriers.size();
-                v.pImageMemoryBarriers = imageBarriers.data();
-            });
+            const auto info = vkStruct<VkDependencyInfo>(
+                VkStructOptions<VkDependencyInfo>::bufferMemoryBarriers(bufferBarriers),
+                VkStructOptions<VkDependencyInfo>::imageMemoryBarriers(imageBarriers)
+            );
 
             vkCmdPipelineBarrier2(commandBuffer, &info);
         }

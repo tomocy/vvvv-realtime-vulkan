@@ -452,10 +452,9 @@ vvvv::Error run()
                         }),
                     });
 
-                    const auto info = vvvv::vkStruct<VkDependencyInfo>([&](auto& v) {
-                        v.imageMemoryBarrierCount = barriers.size();
-                        v.pImageMemoryBarriers = barriers.data();
-                    });
+                    const auto info = vvvv::vkStruct<VkDependencyInfo>(
+                        vvvv::VkStructOptions<VkDependencyInfo>::imageMemoryBarriers(barriers)
+                    );
 
                     vkCmdPipelineBarrier2(commandBuffer, &info);
                 }
