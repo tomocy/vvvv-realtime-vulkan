@@ -1,5 +1,4 @@
 #include <array>
-#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -339,17 +338,18 @@ vvvv::Error run()
 
     vvvv::Scoped<VkCommandBuffer> commandBuffer {};
     {
-        auto r = vvvv::AllocateVkCommandBuffers(device.value(), commandPool.value())
-                     .with([&](auto& opts) {
-                         opts.allocator = allocator;
-                     })();
-        if (!r.isOK()) {
-            return vvvv::Error::wrap("allocating VkCommandBuffer", r.error());
+        const auto info = vvvv::vkStruct<VkCommandBufferAllocateInfo>([&](auto& v) {
+            v.commandPool = commandPool.value();
+            v.commandBufferCount = 1;
+        });
+
+        VkCommandBuffer h = VK_NULL_HANDLE;
+        const auto r = vkAllocateCommandBuffers(device.value(), &info, &h);
+        if (r != VK_SUCCESS) {
+            return vvvv::Error::wrap("allocating VkCommandBuffer", vvvv::vkResultError(r));
         }
 
-        assert(r.ok().value().size() == 1);
-        const auto vs = r.ok().release();
-        commandBuffer = vvvv::Scoped(vs[0], { .device = device.value(), .commandPool = commandPool.value() });
+        commandBuffer = vvvv::Scoped(h, { .device = device.value(), .commandPool = commandPool.value() });
     }
 
     vvvv::Scoped<VkFence> fence {};
