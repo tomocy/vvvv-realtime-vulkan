@@ -5,7 +5,7 @@
 #include <span>
 #include <vulkan/vulkan_core.h>
 
-#include "vk_struct_core.h"
+#include "core.h"
 
 namespace vvvv {
 template <>
