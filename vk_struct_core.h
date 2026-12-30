@@ -19,15 +19,15 @@ concept VkStructConcept = requires(T v) {
     { std::invoke(VkStructOptions<T>::sType(), v) } -> std::same_as<void>;
 };
 
-template <typename T, typename F = decltype([](T&) constexpr {})>
+template <typename T, typename... Fs>
     requires VkStructConcept<T>
-    && std::invocable<F&, T&>
-    && std::same_as<std::invoke_result_t<F&, T&>, void>
-constexpr T vkStruct(F&& f = {}) noexcept(std::is_nothrow_invocable_v<F&, T&>)
+    && (std::invocable<Fs&, T&> && ...)
+    && (std::same_as<std::invoke_result_t<Fs&, T&>, void> && ...)
+constexpr T vkStruct(Fs&&... fs) noexcept((std::is_nothrow_invocable_v<Fs&, T&> && ...))
 {
     T v {};
     std::invoke(VkStructOptions<T>::sType(), v);
-    std::invoke(std::forward<F>(f), v);
+    (std::invoke(std::forward<Fs>(fs), v), ...);
     return v;
 }
 } // namespace vvvv
