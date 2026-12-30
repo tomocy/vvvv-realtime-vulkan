@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <format>
 #include <span>
 #include <tuple>
 #include <type_traits>
@@ -13,41 +12,6 @@
 #include "result.h"
 #include "vk_queue.h"
 #include "vk_result.h"
-
-namespace vvvv {
-struct EnumerateVkPhysicalDevices {
-public:
-    explicit EnumerateVkPhysicalDevices(VkInstance instance) noexcept
-        : instance(instance)
-    {
-    }
-
-public:
-    [[nodiscard]] Result::Either<std::vector<VkPhysicalDevice>, Error> operator()() const noexcept
-    {
-        uint32_t count = 0;
-        {
-            const auto result = vkEnumeratePhysicalDevices(instance, &count, nullptr);
-            if (result != VK_SUCCESS) {
-                return Result::Error(Error(std::format("{}", result)));
-            }
-        }
-
-        std::vector<VkPhysicalDevice> devices(count);
-        {
-            const auto result = vkEnumeratePhysicalDevices(instance, &count, devices.data());
-            if (result != VK_SUCCESS) {
-                return Result::Error(Error(std::format("{}", result)));
-            }
-        }
-
-        return Result::OK(devices);
-    }
-
-public:
-    VkInstance instance = VK_NULL_HANDLE;
-};
-} // namespace vvvv
 
 namespace vvvv {
 struct FindVkPhysicalDevice {

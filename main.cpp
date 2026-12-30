@@ -163,7 +163,7 @@ vvvv::Error run()
     {
         std::vector<VkPhysicalDevice> physicalDevices {};
         {
-            auto r = vvvv::EnumerateVkPhysicalDevices(instance.value())();
+            auto r = vvvv::enumerateVkPhysicalDevices(instance.value());
             if (!r.isOK()) {
                 return vvvv::Error::wrap("enumerating VkPhysicalDevices", r.error());
             }
