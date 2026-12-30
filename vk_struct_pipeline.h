@@ -82,6 +82,13 @@ struct VkStructOptions<VkPipelineMultisampleStateCreateInfo> {
     {
         return [](VkPipelineMultisampleStateCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO; };
     }
+
+    static constexpr auto plain() noexcept
+    {
+        return [](VkPipelineMultisampleStateCreateInfo& v) constexpr {
+            v.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+        };
+    }
 };
 
 template <>
