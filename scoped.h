@@ -3,4 +3,5 @@
 #include "scoped_buffer.h" // IWYU pragma: export
 #include "scoped_core.h" // IWYU pragma: export
 #include "scoped_image.h" // IWYU pragma: export
+#include "scoped_pipeline.h" // IWYU pragma: export
 #include "scoped_shader.h" // IWYU pragma: export
