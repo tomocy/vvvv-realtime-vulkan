@@ -205,25 +205,30 @@ vvvv::Error run()
                 v.dynamicRendering = VK_TRUE;
             });
 
-            const float queuePriority = 1.0;
-            const auto queueCreateInfo = vvvv::vkStruct<VkDeviceQueueCreateInfo>([&](auto& v) {
-                v.queueFamilyIndex = queueFamilyIndex;
-                v.queueCount = 1;
-                v.pQueuePriorities = &queuePriority;
+            const auto queuePriorities = std::to_array({ 1.0F });
+            const auto queueCreateInfos = std::to_array({
+                vvvv::vkStruct<VkDeviceQueueCreateInfo>(
+                    vvvv::VkStructOptions<VkDeviceQueueCreateInfo>::queuePriorities(queuePriorities),
+                    [&](auto& v) {
+                        v.queueFamilyIndex = queueFamilyIndex;
+                    }
+                ),
             });
 
-            auto r = vvvv::CreateVkDevice(physicalDevice)
-                         .with([&](auto& opts) noexcept {
-                             opts.info.pNext = vvvv::ChainVkBaseOutStructures()(feature11, feature13);
-                             opts.info.queueCreateInfoCount = 1;
-                             opts.info.pQueueCreateInfos = &queueCreateInfo;
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return vvvv::Error::wrap("creating VkDevice", r.error());
+            const auto info = vvvv::vkStruct<VkDeviceCreateInfo>(
+                vvvv::VkStructOptions<VkDeviceCreateInfo>::queueCreateInfos(queueCreateInfos),
+                [&](auto& v) {
+                    v.pNext = vvvv::ChainVkBaseOutStructures()(feature11, feature13);
+                }
+            );
+
+            VkDevice h = VK_NULL_HANDLE;
+            const auto r = vkCreateDevice(physicalDevice, &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("creating VkDevice", vvvv::vkResultError(r));
             }
 
-            device = std::move(r.ok());
+            device = vvvv::Scoped(h, { .allocator = allocator });
         }
 
         vkGetDeviceQueue(device.value(), queueFamilyIndex, 0, &queue);
