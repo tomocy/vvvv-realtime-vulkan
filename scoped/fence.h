@@ -2,11 +2,11 @@
 
 #include <vulkan/vulkan_core.h>
 
-#include "scoped_core.h"
+#include "core.h"
 
 namespace vvvv {
 template <>
-struct ScopedTrait<VkShaderModule> {
+struct ScopedTrait<VkFence> {
 public:
     struct Owner {
         VkDevice device = VK_NULL_HANDLE;
@@ -14,13 +14,13 @@ public:
     };
 
 public:
-    static void drop(VkShaderModule& shaderModule, const Owner& owner)
+    static void drop(VkFence& fence, const Owner& owner)
     {
-        if (shaderModule == VK_NULL_HANDLE) {
+        if (fence == VK_NULL_HANDLE) {
             return;
         }
 
-        vkDestroyShaderModule(owner.device, shaderModule, owner.allocator);
+        vkDestroyFence(owner.device, fence, owner.allocator);
     }
 };
 } // namespace vvvv

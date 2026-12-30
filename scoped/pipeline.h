@@ -2,11 +2,11 @@
 
 #include <vulkan/vulkan_core.h>
 
-#include "scoped_core.h"
+#include "core.h"
 
 namespace vvvv {
 template <>
-struct ScopedTrait<VkImage> {
+struct ScopedTrait<VkPipelineLayout> {
 public:
     struct Owner {
         VkDevice device = VK_NULL_HANDLE;
@@ -14,18 +14,18 @@ public:
     };
 
 public:
-    static void drop(VkImage& image, const Owner& owner)
+    static void drop(VkPipelineLayout& pipelineLayout, const Owner& owner)
     {
-        if (image == VK_NULL_HANDLE) {
+        if (pipelineLayout == VK_NULL_HANDLE) {
             return;
         }
 
-        vkDestroyImage(owner.device, image, owner.allocator);
+        vkDestroyPipelineLayout(owner.device, pipelineLayout, owner.allocator);
     }
 };
 
 template <>
-struct ScopedTrait<VkImageView> {
+struct ScopedTrait<VkPipeline> {
 public:
     struct Owner {
         VkDevice device = VK_NULL_HANDLE;
@@ -33,13 +33,13 @@ public:
     };
 
 public:
-    static void drop(VkImageView& imageView, const Owner& owner)
+    static void drop(VkPipeline& pipeline, const Owner& owner)
     {
-        if (imageView == VK_NULL_HANDLE) {
+        if (pipeline == VK_NULL_HANDLE) {
             return;
         }
 
-        vkDestroyImageView(owner.device, imageView, owner.allocator);
+        vkDestroyPipeline(owner.device, pipeline, owner.allocator);
     }
 };
 } // namespace vvvv

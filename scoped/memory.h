@@ -2,8 +2,8 @@
 
 #include <vulkan/vulkan_core.h>
 
-#include "scoped_core.h"
-#include "vk_memory.h"
+#include "../vk_memory.h"
+#include "core.h"
 
 namespace vvvv {
 template <>

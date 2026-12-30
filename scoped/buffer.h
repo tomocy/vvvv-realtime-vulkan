@@ -2,7 +2,7 @@
 
 #include <vulkan/vulkan_core.h>
 
-#include "scoped_core.h"
+#include "core.h"
 
 namespace vvvv {
 template <>
