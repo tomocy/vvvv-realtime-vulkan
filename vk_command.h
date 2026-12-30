@@ -1,66 +1,43 @@
 #pragma once
 
-#include <cassert>
 #include <concepts>
-#include <format>
 #include <functional>
 #include <type_traits>
 #include <utility>
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"
-#include "vk_result.h" // IWYU pragma: keep
+#include "vk_result.h"
 #include "vk_struct.h"
 
 namespace vvvv {
-template <typename R>
-    requires std::invocable<const R&, VkCommandBuffer>
-    && std::same_as<std::invoke_result_t<const R&, VkCommandBuffer>, void>
-struct RecordToVkCommandBuffer {
-public:
-    explicit RecordToVkCommandBuffer(VkCommandBuffer commandBuffer, R record) noexcept
-        : commandBuffer(commandBuffer)
-        , record(std::move(record))
+template <typename F>
+    requires std::invocable<F&, VkCommandBuffer>
+    && std::same_as<std::invoke_result_t<F&, VkCommandBuffer>, void>
+[[nodiscard]] Error withVkCommandBufferRecording(
+    VkCommandBuffer commandBuffer,
+    const VkCommandBufferBeginInfo& info,
+    F&& f
+) noexcept(std::is_nothrow_invocable_v<F&, VkCommandBuffer>)
+{
     {
-    }
-
-public:
-    [[nodiscard]] Error operator()() const noexcept(std::is_nothrow_invocable_v<const R&, VkCommandBuffer>)
-    {
-        {
-            const auto err = vkBeginCommandBuffer(commandBuffer, &beginInfo);
-            if (err != VK_SUCCESS) {
-                return Error(std::format("{}", err));
-            }
+        const auto r = vkBeginCommandBuffer(commandBuffer, &info);
+        if (r != VK_SUCCESS) {
+            return Error::wrap("beginning VkCommandBuffer", vkResultError(r));
         }
-
-        std::invoke(record, commandBuffer);
-
-        {
-            const auto err = vkEndCommandBuffer(commandBuffer);
-            if (err != VK_SUCCESS) {
-                return Error(std::format("{}", err));
-            }
-        }
-
-        return Error::none();
     }
 
-public:
-    template <typename F>
-        requires std::invocable<F&, RecordToVkCommandBuffer&>
-        && std::same_as<std::invoke_result_t<F&, RecordToVkCommandBuffer&>, void>
-    RecordToVkCommandBuffer& with(F&& options) noexcept(std::is_nothrow_invocable_v<F&, RecordToVkCommandBuffer&>)
+    std::invoke(std::forward<F>(f), commandBuffer);
+
     {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
+        const auto r = vkEndCommandBuffer(commandBuffer);
+        if (r != VK_SUCCESS) {
+            return Error::wrap("ending VkCommandBuffer", vkResultError(r));
+        }
     }
 
-public:
-    VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
-    VkCommandBufferBeginInfo beginInfo = vkStruct<VkCommandBufferBeginInfo>();
-    R record;
-};
+    return Error::none();
+}
 } // namespace vvvv
 
 namespace vvvv {

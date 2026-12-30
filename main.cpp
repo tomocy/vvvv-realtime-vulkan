@@ -457,7 +457,9 @@ vvvv::Error run()
                 }
             };
 
-            const auto err = vvvv::RecordToVkCommandBuffer(commandBuffer.value(), record)();
+            const auto info = vvvv::vkStruct<VkCommandBufferBeginInfo>();
+
+            const auto err = vvvv::withVkCommandBufferRecording(commandBuffer.value(), info, record);
             if (err.has()) {
                 return vvvv::Error::wrap("recording to VkCommandBuffer", err);
             }
