@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <span>
 #include <vulkan/vulkan_core.h>
 
 #include "vk_struct_core.h"
@@ -16,6 +18,14 @@ struct VkStructOptions<VkRenderingInfo> {
     {
         return [](VkRenderingInfo& v) constexpr {
             v.layerCount = 1;
+        };
+    }
+
+    static constexpr auto colorAttachments(std::span<const VkRenderingAttachmentInfo> attachments) noexcept
+    {
+        return [attachments](VkRenderingInfo& v) constexpr {
+            v.colorAttachmentCount = static_cast<uint32_t>(attachments.size());
+            v.pColorAttachments = attachments.data();
         };
     }
 };
