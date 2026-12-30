@@ -151,8 +151,9 @@ public:
                 opts.fragmentShaderCode = fragmentShaderCode;
                 opts.viewportState.viewportCount = 1;
                 opts.viewportState.scissorCount = 1;
-                opts.dynamicState.dynamicStateCount = dynamicState.size();
-                opts.dynamicState.pDynamicStates = dynamicState.data();
+                opts.dynamicState = vkStruct<VkPipelineDynamicStateCreateInfo>(
+                    VkStructOptions<VkPipelineDynamicStateCreateInfo>::dynamicStates(dynamicState)
+                );
                 opts.colorBlendState.attachmentCount = colorBlendAttachments.size();
                 opts.colorBlendState.pAttachments = colorBlendAttachments.data();
                 opts.renderingInfo.colorAttachmentCount = colorAttachmentFormats.size();
