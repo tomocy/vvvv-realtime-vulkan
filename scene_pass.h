@@ -12,7 +12,7 @@
 #include "scoped.h"
 #include "vk_command.h"
 #include "vk_graphics.h"
-#include "vk_image.h"
+#include "vk_result.h"
 #include "vk_struct.h"
 
 namespace vvvv {
@@ -71,31 +71,23 @@ public:
     {
         Scoped<VkImageView> outputImageView {};
         {
-            auto r = CreateVkImageView(device)
-                         .with([&](auto& opts) {
-                             opts.info.image = outputImage;
-                             opts.info.viewType = VK_IMAGE_VIEW_TYPE_2D;
-                             opts.info.format = VK_FORMAT_B8G8R8A8_UNORM;
-                             opts.info.components = VkComponentMapping {
-                                 .r = VK_COMPONENT_SWIZZLE_IDENTITY,
-                                 .g = VK_COMPONENT_SWIZZLE_IDENTITY,
-                                 .b = VK_COMPONENT_SWIZZLE_IDENTITY,
-                                 .a = VK_COMPONENT_SWIZZLE_IDENTITY,
-                             };
-                             opts.info.subresourceRange = VkImageSubresourceRange {
-                                 .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                                 .baseMipLevel = 0,
-                                 .levelCount = 1,
-                                 .baseArrayLayer = 0,
-                                 .layerCount = 1,
-                             };
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("creating VkImageView for output image", r.error()));
+            const auto info = vkStruct<VkImageViewCreateInfo>(
+                VkStructOptions<VkImageViewCreateInfo>::plain(),
+                [&](auto& v) {
+                    v.image = outputImage;
+                    v.viewType = VK_IMAGE_VIEW_TYPE_2D;
+                    v.format = VK_FORMAT_B8G8R8A8_UNORM;
+                    v.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+                }
+            );
+
+            VkImageView h = VK_NULL_HANDLE;
+            const auto r = vkCreateImageView(device, &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return Result::Error(Error::wrap("creating VkImageView for output image", vkResultError(r)));
             }
 
-            outputImageView = std::move(r.ok());
+            outputImageView = Scoped(h, { .device = device, .allocator = allocator });
         }
 
         VkGraphicsKernel triangleKernel {};
