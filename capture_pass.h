@@ -249,12 +249,13 @@ public:
 
         Scoped<MappedVkDeviceMemory> stagingPixels {};
         {
-            auto r = MapVkDeviceMemory(device, stagingBuffer.value().memory)();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("mapping VkDeviceMemory for staging buffer", r.error()));
+            void* h = nullptr;
+            const auto r = vkMapMemory(device, stagingBuffer.value().memory, 0, VK_WHOLE_SIZE, 0, &h);
+            if (r != VK_SUCCESS) {
+                return Result::Error(Error::wrap("mapping VkDeviceMemory for staging buffer", vkResultError(r)));
             }
 
-            stagingPixels = std::move(r.ok());
+            stagingPixels = Scoped(MappedVkDeviceMemory { .data = h }, { .device = device, .memory = stagingBuffer.value().memory });
         }
 
         return Result::OK(
