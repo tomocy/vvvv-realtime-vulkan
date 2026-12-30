@@ -44,15 +44,25 @@ public:
         });
 
         VkDynamicRendering([&](auto commandBuffer) {
+            const auto viewports = std::to_array({
+                VkViewport {
+                    .width = static_cast<float>(renderExtent.width),
+                    .height = static_cast<float>(renderExtent.height),
+                },
+            });
+            vkCmdSetViewport(commandBuffer, 0, viewports.size(), viewports.data());
+
+            const auto scissors = std::to_array({
+                VkRect2D { .extent = renderExtent },
+            });
+            vkCmdSetScissor(commandBuffer, 0, scissors.size(), scissors.data());
+
             triangleKernel_.draw(commandBuffer, 3);
         })
             .with([&](auto& opts) {
                 opts.info.renderArea.extent = renderExtent;
                 opts.info.colorAttachmentCount = colorAttachments.size();
                 opts.info.pColorAttachments = colorAttachments.data();
-                opts.viewport.width = renderExtent.width;
-                opts.viewport.height = renderExtent.height;
-                opts.scissor.extent = renderExtent;
             })
             .record(commandBuffer);
     }

@@ -56,9 +56,6 @@ public:
     {
         vkCmdBeginRendering(commandBuffer, &info);
 
-        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
-        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
-
         std::invoke(f, commandBuffer);
 
         vkCmdEndRendering(commandBuffer);
@@ -78,9 +75,6 @@ public:
     VkRenderingInfo info = vkStruct<VkRenderingInfo>([](auto& v) {
         v.layerCount = 1;
     });
-
-    VkViewport viewport = {};
-    VkRect2D scissor = {};
 
     R f;
 };
