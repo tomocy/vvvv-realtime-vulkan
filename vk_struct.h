@@ -4,6 +4,7 @@
 
 #include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
+#include "vk_struct_fence.h" // IWYU pragma: export
 #include "vk_struct_image.h" // IWYU pragma: export
 #include "vk_struct_pipeline.h" // IWYU pragma: export
 #include "vk_struct_shader.h" // IWYU pragma: export
@@ -150,14 +151,6 @@ struct VkStructOptions<VkCommandBufferBeginInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkCommandBufferBeginInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkFenceCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkFenceCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO; };
     }
 };
 
