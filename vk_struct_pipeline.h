@@ -21,6 +21,14 @@ struct VkStructOptions<VkPipelineRenderingCreateInfo> {
     {
         return [](VkPipelineRenderingCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO; };
     }
+
+    static constexpr auto colorAttachmentFormats(std::span<const VkFormat> formats) noexcept
+    {
+        return [formats](VkPipelineRenderingCreateInfo& v) constexpr {
+            v.colorAttachmentCount = static_cast<uint32_t>(formats.size());
+            v.pColorAttachmentFormats = formats.data();
+        };
+    }
 };
 
 template <>
