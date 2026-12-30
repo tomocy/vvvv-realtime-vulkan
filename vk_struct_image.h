@@ -28,5 +28,13 @@ struct VkStructOptions<VkImageViewCreateInfo> {
     {
         return [](VkImageViewCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO; };
     }
+
+    static constexpr auto plain() noexcept
+    {
+        return [](VkImageViewCreateInfo& v) constexpr {
+            v.subresourceRange.levelCount = 1;
+            v.subresourceRange.layerCount = 1;
+        };
+    }
 };
 } // namespace vvvv
