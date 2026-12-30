@@ -157,8 +157,9 @@ public:
                 opts.colorBlendState = vkStruct<VkPipelineColorBlendStateCreateInfo>(
                     VkStructOptions<VkPipelineColorBlendStateCreateInfo>::attachments(colorBlendAttachments)
                 );
-                opts.renderingInfo.colorAttachmentCount = colorAttachmentFormats.size();
-                opts.renderingInfo.pColorAttachmentFormats = colorAttachmentFormats.data();
+                opts.renderingInfo = vkStruct<VkPipelineRenderingCreateInfo>(
+                    VkStructOptions<VkPipelineRenderingCreateInfo>::colorAttachmentFormats(colorAttachmentFormats)
+                );
                 opts.allocator = allocator;
             })();
             if (!r.isOK()) {
