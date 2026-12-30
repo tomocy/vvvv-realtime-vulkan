@@ -61,15 +61,15 @@ public:
     {
         Scoped<VkPipelineLayout> pipelineLayout {};
         {
-            auto r = CreateVkPipelineLayout(device)
-                         .with([&](auto& opts) {
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("creating VkPipelineLayout", r.error()));
+            const auto info = vkStruct<VkPipelineLayoutCreateInfo>();
+
+            VkPipelineLayout h = VK_NULL_HANDLE;
+            const auto r = vkCreatePipelineLayout(device, &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return Result::Error(Error::wrap("creating VkPipelineLayout", vkResultError(r)));
             }
 
-            pipelineLayout = std::move(r.ok());
+            pipelineLayout = Scoped(h, { .device = device, .allocator = allocator });
         }
 
         Scoped<VkShaderModule> vertexShaderModule {};
