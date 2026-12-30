@@ -154,8 +154,9 @@ public:
                 opts.dynamicState = vkStruct<VkPipelineDynamicStateCreateInfo>(
                     VkStructOptions<VkPipelineDynamicStateCreateInfo>::dynamicStates(dynamicState)
                 );
-                opts.colorBlendState.attachmentCount = colorBlendAttachments.size();
-                opts.colorBlendState.pAttachments = colorBlendAttachments.data();
+                opts.colorBlendState = vkStruct<VkPipelineColorBlendStateCreateInfo>(
+                    VkStructOptions<VkPipelineColorBlendStateCreateInfo>::attachments(colorBlendAttachments)
+                );
                 opts.renderingInfo.colorAttachmentCount = colorAttachmentFormats.size();
                 opts.renderingInfo.pColorAttachmentFormats = colorAttachmentFormats.data();
                 opts.allocator = allocator;
