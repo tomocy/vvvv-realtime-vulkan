@@ -11,6 +11,7 @@
 #include "vk_struct_image.h" // IWYU pragma: export
 #include "vk_struct_pipeline.h" // IWYU pragma: export
 #include "vk_struct_queue.h" // IWYU pragma: export
+#include "vk_struct_rendering.h" // IWYU pragma: export
 #include "vk_struct_shader.h" // IWYU pragma: export
 
 namespace vvvv {
@@ -131,22 +132,6 @@ struct VkStructOptions<VkBindImageMemoryInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkBindImageMemoryInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BIND_IMAGE_MEMORY_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkRenderingInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkRenderingInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_RENDERING_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkRenderingAttachmentInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkRenderingAttachmentInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO; };
     }
 };
 
