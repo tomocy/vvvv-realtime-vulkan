@@ -17,7 +17,6 @@
 #include "scene_pass.h"
 #include "scoped.h"
 #include "vk_command.h"
-#include "vk_debug.h"
 #include "vk_device.h"
 #include "vk_memory.h"
 #include "vk_pfn.h"
@@ -136,28 +135,34 @@ vvvv::Error run()
 
     vvvv::Scoped<VkDebugUtilsMessengerEXT> debugMessenger {};
     {
-        auto r = vvvv::CreateVkDebugUtilsMessenger(instance.value())
-                     .with([&](auto& opts) {
-                         opts.info.messageSeverity = static_cast<VkFlags>(0)
-                             | VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT
-                             | VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT
-                             | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
-                             | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
-                         opts.info.messageType = static_cast<VkFlags>(0)
-                             | VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
-                             | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
-                             | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT
-                             | VK_DEBUG_UTILS_MESSAGE_TYPE_DEVICE_ADDRESS_BINDING_BIT_EXT;
-                         opts.info.pfnUserCallback = vkDebugUtilsMessengerCallback;
-                         opts.allocator = allocator;
-                         opts.vkCreateDebugUtilsMessenger = dispatchTable.vkCreateDebugUtilsMessenger;
-                         opts.vkDestroyDebugUtilsMessenger = dispatchTable.vkDestroyDebugUtilsMessenger;
-                     })();
-        if (!r.isOK()) {
-            return vvvv::Error::wrap("creating VkDebugUtilsMessenger", r.error());
+        const auto info = vvvv::vkStruct<VkDebugUtilsMessengerCreateInfoEXT>([&](auto& v) {
+            v.messageSeverity = static_cast<VkFlags>(0)
+                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT
+                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT
+                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
+                | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+            v.messageType = static_cast<VkFlags>(0)
+                | VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
+                | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+                | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT
+                | VK_DEBUG_UTILS_MESSAGE_TYPE_DEVICE_ADDRESS_BINDING_BIT_EXT;
+            v.pfnUserCallback = vkDebugUtilsMessengerCallback;
+        });
+
+        VkDebugUtilsMessengerEXT h = VK_NULL_HANDLE;
+        const auto r = dispatchTable.vkCreateDebugUtilsMessenger(instance.value(), &info, allocator, &h);
+        if (r != VK_SUCCESS) {
+            return vvvv::Error::wrap("creating VkDebugUtilsMessenger", vvvv::vkResultError(r));
         }
 
-        debugMessenger = std::move(r.ok());
+        debugMessenger = vvvv::Scoped(
+            h,
+            {
+                .instance = instance.value(),
+                .allocator = allocator,
+                .vkDestroyDebugUtilsMessenger = dispatchTable.vkDestroyDebugUtilsMessenger,
+            }
+        );
         std::cout << "VkDebugUtilsMessenger: " << debugMessenger.value() << "\n";
     }
 
