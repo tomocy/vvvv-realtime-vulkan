@@ -42,22 +42,14 @@ struct VkDispatchTable {
 public:
     vvvv::Error resolveFrom(VkInstance instance) noexcept
     {
-        // NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast)
-        const auto entries = std::to_array<std::pair<PFN_vkVoidFunction*, const char*>>({
-            std::pair { reinterpret_cast<PFN_vkVoidFunction*>(&vkCreateDebugUtilsMessenger), "vkCreateDebugUtilsMessengerEXT" },
-            std::pair { reinterpret_cast<PFN_vkVoidFunction*>(&vkDestroyDebugUtilsMessenger), "vkDestroyDebugUtilsMessengerEXT" },
-        });
-        // NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast)
+        vkCreateDebugUtilsMessenger = vvvv::resolveVkInstanceProcAddr<PFN_vkCreateDebugUtilsMessengerEXT>(instance, "vkCreateDebugUtilsMessengerEXT");
+        if (vkCreateDebugUtilsMessenger == nullptr) {
+            return vvvv::Error("vkCreateDebugUtilsMessengerEXT not available");
+        }
 
-        for (const auto& [dst, name] : entries) {
-            const auto addr = vvvv::GetVkProcessAddress<VkInstance>(instance)
-                                  .with([&](auto& opts) { opts.name = name; })
-                                  .operator()<PFN_vkVoidFunction>();
-            if (addr == nullptr) {
-                return vvvv::Error(std::format("{} not available", name));
-            }
-
-            *dst = addr;
+        vkDestroyDebugUtilsMessenger = vvvv::resolveVkInstanceProcAddr<PFN_vkDestroyDebugUtilsMessengerEXT>(instance, "vkDestroyDebugUtilsMessengerEXT");
+        if (vkDestroyDebugUtilsMessenger == nullptr) {
+            return vvvv::Error("vkDestroyDebugUtilsMessengerEXT not available");
         }
 
         return vvvv::Error::none();
