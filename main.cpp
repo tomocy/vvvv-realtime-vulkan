@@ -225,7 +225,7 @@ vvvv::Error run()
             const auto info = vvvv::vkStruct<VkDeviceCreateInfo>(
                 vvvv::VkStructOptions<VkDeviceCreateInfo>::queueCreateInfos(queueCreateInfos),
                 [&](auto& v) {
-                    v.pNext = vvvv::ChainVkBaseOutStructures()(feature11, feature13);
+                    v.pNext = vvvv::chainVkStructs(feature11, feature13);
                 }
             );
 
