@@ -354,12 +354,15 @@ vvvv::Error run()
 
     vvvv::Scoped<VkFence> fence {};
     {
-        auto r = vvvv::CreateVkFence(device.value())();
-        if (!r.isOK()) {
-            return vvvv::Error::wrap("creating VkFence", r.error());
+        const auto info = vvvv::vkStruct<VkFenceCreateInfo>();
+
+        VkFence h = VK_NULL_HANDLE;
+        const auto r = vkCreateFence(device.value(), &info, allocator, &h);
+        if (r != VK_SUCCESS) {
+            return vvvv::Error::wrap("creating VkFence", vvvv::vkResultError(r));
         }
 
-        fence = std::move(r.ok());
+        fence = vvvv::Scoped(h, { .device = device.value(), .allocator = allocator });
     }
 
     vvvv::ScenePass scenePass {};
