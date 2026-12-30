@@ -15,7 +15,7 @@
 #include "result.h"
 #include "scoped.h"
 #include "vk_pipeline.h"
-#include "vk_shader.h"
+#include "vk_result.h"
 #include "vk_struct.h"
 
 namespace vvvv {
@@ -84,17 +84,17 @@ public:
                 code = std::move(r.ok());
             }
 
-            auto r = CreateVkShaderModule(device)
-                         .with([&](auto& opts) {
-                             opts.info.codeSize = code.size();
-                             opts.info.pCode = reinterpret_cast<const uint32_t*>(code.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("creating vertex VkShaderModule", r.error()));
+            const auto info = vkStruct<VkShaderModuleCreateInfo>(
+                VkStructOptions<VkShaderModuleCreateInfo>::code(code)
+            );
+
+            VkShaderModule h = VK_NULL_HANDLE;
+            const auto r = vkCreateShaderModule(device, &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return Result::Error(Error::wrap("creating vertex VkShaderModule", vkResultError(r)));
             }
 
-            vertexShaderModule = std::move(r.ok());
+            vertexShaderModule = Scoped(h, { .device = device, .allocator = allocator });
         }
 
         Scoped<VkShaderModule> fragmentShaderModule {};
@@ -109,17 +109,17 @@ public:
                 code = std::move(r.ok());
             }
 
-            auto r = CreateVkShaderModule(device)
-                         .with([&](auto& opts) {
-                             opts.info.codeSize = code.size();
-                             opts.info.pCode = reinterpret_cast<const uint32_t*>(code.data()); // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("creating fragment VkShaderModule", r.error()));
+            const auto info = vkStruct<VkShaderModuleCreateInfo>(
+                VkStructOptions<VkShaderModuleCreateInfo>::code(code)
+            );
+
+            VkShaderModule h = VK_NULL_HANDLE;
+            const auto r = vkCreateShaderModule(device, &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return Result::Error(Error::wrap("creating fragment VkShaderModule", vkResultError(r)));
             }
 
-            fragmentShaderModule = std::move(r.ok());
+            fragmentShaderModule = Scoped(h, { .device = device, .allocator = allocator });
         }
 
         Scoped<VkPipeline> pipeline {};
