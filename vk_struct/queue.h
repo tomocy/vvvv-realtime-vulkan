@@ -8,6 +8,14 @@
 
 namespace vvvv {
 template <>
+struct VkStructOptions<VkQueueFamilyProperties2> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkQueueFamilyProperties2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2; };
+    }
+};
+
+template <>
 struct VkStructOptions<VkSubmitInfo> {
     static constexpr auto sType() noexcept
     {
@@ -20,14 +28,6 @@ struct VkStructOptions<VkSubmitInfo> {
             v.commandBufferCount = static_cast<uint32_t>(buffers.size());
             v.pCommandBuffers = buffers.data();
         };
-    }
-};
-
-template <>
-struct VkStructOptions<VkQueueFamilyProperties2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkQueueFamilyProperties2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2; };
     }
 };
 } // namespace vvvv

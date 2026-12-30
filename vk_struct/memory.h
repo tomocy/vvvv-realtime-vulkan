@@ -6,14 +6,6 @@
 
 namespace vvvv {
 template <>
-struct VkStructOptions<VkMemoryAllocateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkMemoryAllocateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO; };
-    }
-};
-
-template <>
 struct VkStructOptions<VkBindBufferMemoryInfo> {
     static constexpr auto sType() noexcept
     {
@@ -30,14 +22,6 @@ struct VkStructOptions<VkBindImageMemoryInfo> {
 };
 
 template <>
-struct VkStructOptions<VkMemoryRequirements2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkMemoryRequirements2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2; };
-    }
-};
-
-template <>
 struct VkStructOptions<VkBufferMemoryRequirementsInfo2> {
     static constexpr auto sType() noexcept
     {
@@ -50,6 +34,22 @@ struct VkStructOptions<VkImageMemoryRequirementsInfo2> {
     static constexpr auto sType() noexcept
     {
         return [](VkImageMemoryRequirementsInfo2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_REQUIREMENTS_INFO_2; };
+    }
+};
+
+template <>
+struct VkStructOptions<VkMemoryAllocateInfo> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkMemoryAllocateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO; };
+    }
+};
+
+template <>
+struct VkStructOptions<VkMemoryRequirements2> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkMemoryRequirements2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_MEMORY_REQUIREMENTS_2; };
     }
 };
 

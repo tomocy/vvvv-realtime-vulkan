@@ -8,6 +8,14 @@
 
 namespace vvvv {
 template <>
+struct VkStructOptions<VkBufferImageCopy2> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkBufferImageCopy2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2; };
+    }
+};
+
+template <>
 struct VkStructOptions<VkCopyImageToBufferInfo2> {
     static constexpr auto sType() noexcept
     {
@@ -20,14 +28,6 @@ struct VkStructOptions<VkCopyImageToBufferInfo2> {
             v.regionCount = static_cast<uint32_t>(regions.size());
             v.pRegions = regions.data();
         };
-    }
-};
-
-template <>
-struct VkStructOptions<VkBufferImageCopy2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkBufferImageCopy2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2; };
     }
 };
 } // namespace vvvv

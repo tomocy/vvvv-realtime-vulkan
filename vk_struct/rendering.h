@@ -8,6 +8,14 @@
 
 namespace vvvv {
 template <>
+struct VkStructOptions<VkRenderingAttachmentInfo> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkRenderingAttachmentInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO; };
+    }
+};
+
+template <>
 struct VkStructOptions<VkRenderingInfo> {
     static constexpr auto sType() noexcept
     {
@@ -27,14 +35,6 @@ struct VkStructOptions<VkRenderingInfo> {
             v.colorAttachmentCount = static_cast<uint32_t>(attachments.size());
             v.pColorAttachments = attachments.data();
         };
-    }
-};
-
-template <>
-struct VkStructOptions<VkRenderingAttachmentInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkRenderingAttachmentInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO; };
     }
 };
 } // namespace vvvv
