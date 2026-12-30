@@ -2,6 +2,7 @@
 
 #include <vulkan/vulkan_core.h>
 
+#include "vk_struct_barrier.h" // IWYU pragma: export
 #include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_command.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
@@ -137,30 +138,6 @@ struct VkStructOptions<VkCommandBufferBeginInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkCommandBufferBeginInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkBufferMemoryBarrier2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkBufferMemoryBarrier2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkImageMemoryBarrier2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkImageMemoryBarrier2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkDependencyInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkDependencyInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO; };
     }
 };
 
