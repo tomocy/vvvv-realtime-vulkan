@@ -4,6 +4,7 @@
 
 #include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
+#include "vk_struct_image.h" // IWYU pragma: export
 
 namespace vvvv {
 template <>
@@ -67,14 +68,6 @@ struct VkStructOptions<VkDeviceQueueCreateInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkDeviceQueueCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkImageCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkImageCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO; };
     }
 };
 
