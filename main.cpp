@@ -286,11 +286,12 @@ vvvv::Error run()
             uint32_t typeIndex = 0;
             {
                 const auto typeBits = reqs.memoryRequirements.memoryTypeBits;
-                const auto r = vvvv::findVkMemoryTypeIndex(memoryProperties, typeBits, 0);
+                const auto propFlags = static_cast<VkMemoryPropertyFlags>(VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+                const auto r = vvvv::findVkMemoryTypeIndex(memoryProperties, typeBits, propFlags);
                 if (!r.has_value()) {
                     return vvvv::Error::wrap(
                         "finding VkDeviceMemory type index for output image",
-                        vvvv::Error(std::format("no suitable type (typeBits: {})", typeBits))
+                        vvvv::Error(std::format("no suitable type (typeBits: {}, propFlags: {})", typeBits, propFlags))
                     );
                 }
 
