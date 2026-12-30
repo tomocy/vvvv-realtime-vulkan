@@ -21,7 +21,6 @@
 #include "vk_command.h"
 #include "vk_debug.h"
 #include "vk_device.h"
-#include "vk_fence.h"
 #include "vk_instance.h"
 #include "vk_memory.h"
 #include "vk_pfn.h"
@@ -479,12 +478,9 @@ vvvv::Error run()
         {
             const auto fences = std::to_array({ fence.value() });
 
-            const auto err = vvvv::WaitForVkFences(device.value())
-                                 .with([&](auto& opts) {
-                                     opts.fences = fences;
-                                 })();
-            if (err.has()) {
-                return vvvv::Error::wrap("waiting for VkFence", err);
+            const auto r = vkWaitForFences(device.value(), fences.size(), fences.data(), VK_TRUE, UINT64_MAX);
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("waiting for VkFence", vvvv::vkResultError(r));
             }
         }
 
