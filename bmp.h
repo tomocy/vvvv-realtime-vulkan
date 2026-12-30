@@ -95,8 +95,6 @@ public:
             const auto header = BMPFileHeader {
                 .type = { 'B', 'M' },
                 .fileSize = fileSize,
-                .reserved1 = 0,
-                .reserved2 = 0,
                 .dataOffset = sizeof(BMPFileHeader) + sizeof(BMPInfoHeader),
             };
 
@@ -138,12 +136,6 @@ protected:
             .height = static_cast<int32_t>(height),
             .planes = 1,
             .bitsPerPixel = static_cast<uint16_t>(bytesPerPixel * 8),
-            .compression = 0,
-            .imageSize = 0,
-            .xPixelsPerMeter = 0,
-            .yPixelsPerMeter = 0,
-            .colorsUsed = 0,
-            .colorsImportant = 0,
         };
 
         const auto bytes = std::as_bytes(std::span<const BMPInfoHeader>(&header, 1));

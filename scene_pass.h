@@ -97,15 +97,14 @@ public:
                 VK_DYNAMIC_STATE_SCISSOR,
             });
 
-            auto colorBlendAttachment = VkPipelineColorBlendAttachmentState {};
-            colorBlendAttachment.colorWriteMask = static_cast<VkFlags>(0)
-                | VK_COLOR_COMPONENT_R_BIT
-                | VK_COLOR_COMPONENT_G_BIT
-                | VK_COLOR_COMPONENT_B_BIT
-                | VK_COLOR_COMPONENT_A_BIT;
-
             const auto colorBlendAttachments = std::to_array({
-                colorBlendAttachment,
+                VkPipelineColorBlendAttachmentState {
+                    .colorWriteMask = static_cast<VkFlags>(0)
+                        | VK_COLOR_COMPONENT_R_BIT
+                        | VK_COLOR_COMPONENT_G_BIT
+                        | VK_COLOR_COMPONENT_B_BIT
+                        | VK_COLOR_COMPONENT_A_BIT,
+                },
             });
 
             const auto colorAttachmentFormats = std::to_array({

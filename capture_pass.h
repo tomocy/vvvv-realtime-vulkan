@@ -52,9 +52,7 @@ public:
     {
         constexpr auto subresourceRange = VkImageSubresourceRange {
             .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-            .baseMipLevel = 0,
             .levelCount = 1,
-            .baseArrayLayer = 0,
             .layerCount = 1,
         };
 
@@ -86,8 +84,6 @@ public:
                 vkStruct<VkBufferImageCopy2>([&](auto& v) {
                     v.imageSubresource = VkImageSubresourceLayers {
                         .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                        .mipLevel = 0,
-                        .baseArrayLayer = 0,
                         .layerCount = 1,
                     };
                     v.imageExtent = VkExtent3D { .width = extent_.width, .height = extent_.height, .depth = 1 };
