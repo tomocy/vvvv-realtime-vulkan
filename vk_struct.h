@@ -5,6 +5,7 @@
 #include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
 #include "vk_struct_image.h" // IWYU pragma: export
+#include "vk_struct_pipeline.h" // IWYU pragma: export
 #include "vk_struct_shader.h" // IWYU pragma: export
 
 namespace vvvv {
@@ -165,14 +166,6 @@ struct VkStructOptions<VkSubmitInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkSubmitInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkPipelineLayoutCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkPipelineLayoutCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO; };
     }
 };
 
