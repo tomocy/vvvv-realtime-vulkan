@@ -114,19 +114,20 @@ public:
                 }),
             });
 
-            const auto info = vkStruct<VkGraphicsPipelineCreateInfo>([&](auto& v) {
-                v.pNext = &renderingInfo;
-                v.layout = pipelineLayout.value();
-                v.stageCount = static_cast<uint32_t>(stages.size());
-                v.pStages = stages.data();
-                v.pVertexInputState = &vertexInputState;
-                v.pInputAssemblyState = &inputAssemblyState;
-                v.pViewportState = &viewportState;
-                v.pRasterizationState = &rasterizationState;
-                v.pMultisampleState = &multisampleState;
-                v.pColorBlendState = &colorBlendState;
-                v.pDynamicState = &dynamicState;
-            });
+            const auto info = vkStruct<VkGraphicsPipelineCreateInfo>(
+                VkStructOptions<VkGraphicsPipelineCreateInfo>::stages(stages),
+                [&](auto& v) {
+                    v.pNext = &renderingInfo;
+                    v.layout = pipelineLayout.value();
+                    v.pVertexInputState = &vertexInputState;
+                    v.pInputAssemblyState = &inputAssemblyState;
+                    v.pViewportState = &viewportState;
+                    v.pRasterizationState = &rasterizationState;
+                    v.pMultisampleState = &multisampleState;
+                    v.pColorBlendState = &colorBlendState;
+                    v.pDynamicState = &dynamicState;
+                }
+            );
 
             VkPipeline h = VK_NULL_HANDLE;
             const auto r = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &info, allocator, &h);
