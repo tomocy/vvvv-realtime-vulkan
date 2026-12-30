@@ -5,6 +5,7 @@
 #include "vk_struct_barrier.h" // IWYU pragma: export
 #include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_command.h" // IWYU pragma: export
+#include "vk_struct_copy.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
 #include "vk_struct_fence.h" // IWYU pragma: export
 #include "vk_struct_image.h" // IWYU pragma: export
@@ -157,19 +158,4 @@ struct VkStructOptions<VkRenderingAttachmentInfo> {
     }
 };
 
-template <>
-struct VkStructOptions<VkBufferImageCopy2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkBufferImageCopy2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkCopyImageToBufferInfo2> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkCopyImageToBufferInfo2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COPY_IMAGE_TO_BUFFER_INFO_2; };
-    }
-};
 } // namespace vvvv
