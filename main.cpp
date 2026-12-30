@@ -232,17 +232,18 @@ vvvv::Error run()
 
     vvvv::Scoped<VkCommandPool> commandPool {};
     {
-        auto r = vvvv::CreateVkCommandPool(device.value())
-                     .with([&](auto& opts) noexcept {
-                         opts.info.queueFamilyIndex = queueFamilyIndex;
-                         opts.info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-                         opts.allocator = allocator;
-                     })();
-        if (!r.isOK()) {
-            return vvvv::Error::wrap("creating VkCommandPool", r.error());
+        const auto info = vvvv::vkStruct<VkCommandPoolCreateInfo>([&](auto& v) {
+            v.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+            v.queueFamilyIndex = queueFamilyIndex;
+        });
+
+        VkCommandPool h = VK_NULL_HANDLE;
+        const auto r = vkCreateCommandPool(device.value(), &info, allocator, &h);
+        if (r != VK_SUCCESS) {
+            return vvvv::Error::wrap("creating VkCommandPool", vvvv::vkResultError(r));
         }
 
-        commandPool = std::move(r.ok());
+        commandPool = vvvv::Scoped(h, { .device = device.value(), .allocator = allocator });
         std::cout << "VkCommandPool: " << commandPool.value() << "\n";
     }
 

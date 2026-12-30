@@ -16,43 +16,6 @@
 #include "vk_struct.h"
 
 namespace vvvv {
-struct CreateVkCommandPool {
-public:
-    explicit CreateVkCommandPool(VkDevice device) noexcept
-        : device(device)
-    {
-    }
-
-public:
-    [[nodiscard]] Result::Either<Scoped<VkCommandPool>, Error> operator()() const noexcept
-    {
-        VkCommandPool commandPool = VK_NULL_HANDLE;
-        const auto err = vkCreateCommandPool(device, &info, allocator, &commandPool);
-        if (err != VK_SUCCESS) {
-            return Result::Error(Error(std::format("{}", err)));
-        }
-
-        return Result::OK(Scoped<VkCommandPool>(commandPool, { .device = device, .allocator = allocator }));
-    }
-
-public:
-    template <typename F>
-        requires std::invocable<F&, CreateVkCommandPool&>
-        && std::same_as<std::invoke_result_t<F&, CreateVkCommandPool&>, void>
-    CreateVkCommandPool& with(F&& options) noexcept(std::is_nothrow_invocable_v<F&, CreateVkCommandPool&>)
-    {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
-    }
-
-public:
-    VkDevice device = VK_NULL_HANDLE;
-    VkCommandPoolCreateInfo info = vkStruct<VkCommandPoolCreateInfo>();
-    VkAllocationCallbacks* allocator = nullptr;
-};
-} // namespace vvvv
-
-namespace vvvv {
 template <>
 struct ScopedTrait<VkCommandBuffer> {
 public:
