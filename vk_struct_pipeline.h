@@ -67,6 +67,13 @@ struct VkStructOptions<VkPipelineRasterizationStateCreateInfo> {
     {
         return [](VkPipelineRasterizationStateCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO; };
     }
+
+    static constexpr auto plain() noexcept
+    {
+        return [](VkPipelineRasterizationStateCreateInfo& v) constexpr {
+            v.lineWidth = 1.0F;
+        };
+    }
 };
 
 template <>
