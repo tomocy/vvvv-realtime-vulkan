@@ -5,6 +5,7 @@
 #include "vk_struct_buffer.h" // IWYU pragma: export
 #include "vk_struct_core.h" // IWYU pragma: export
 #include "vk_struct_image.h" // IWYU pragma: export
+#include "vk_struct_shader.h" // IWYU pragma: export
 
 namespace vvvv {
 template <>
@@ -164,14 +165,6 @@ struct VkStructOptions<VkSubmitInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkSubmitInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO; };
-    }
-};
-
-template <>
-struct VkStructOptions<VkShaderModuleCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkShaderModuleCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO; };
     }
 };
 
