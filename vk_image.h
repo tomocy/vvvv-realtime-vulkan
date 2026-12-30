@@ -12,43 +12,6 @@
 #include "vk_struct.h"
 
 namespace vvvv {
-struct CreateVkImage {
-public:
-    explicit CreateVkImage(VkDevice device)
-        : device(device)
-    {
-    }
-
-public:
-    Result::Either<Scoped<VkImage>, Error> operator()() const noexcept
-    {
-        VkImage image = VK_NULL_HANDLE;
-        const auto result = vkCreateImage(device, &info, allocator, &image);
-        if (result != VK_SUCCESS) {
-            return Result::Error(Error(std::format("{}", result)));
-        }
-
-        return Result::OK(Scoped(image, { .device = device, .allocator = allocator }));
-    }
-
-public:
-    template <typename F>
-        requires std::invocable<F&, CreateVkImage&>
-        && std::same_as<std::invoke_result_t<F&, CreateVkImage&>, void>
-    CreateVkImage& with(F&& options) noexcept(std::is_nothrow_invocable_v<F&, CreateVkImage&>)
-    {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
-    }
-
-public:
-    VkDevice device = VK_NULL_HANDLE;
-    VkImageCreateInfo info = vkStruct<VkImageCreateInfo>();
-    VkAllocationCallbacks* allocator = nullptr;
-};
-} // namespace vvvv
-
-namespace vvvv {
 template <>
 struct ScopedTrait<VkImageView> {
 public:

@@ -21,10 +21,10 @@
 #include "vk_command.h"
 #include "vk_debug.h"
 #include "vk_device.h"
-#include "vk_image.h"
 #include "vk_instance.h"
 #include "vk_memory.h"
 #include "vk_pfn.h"
+#include "vk_result.h"
 #include "vk_struct.h"
 
 namespace {
@@ -250,22 +250,23 @@ vvvv::Error run()
     {
         vvvv::Scoped<VkImage> image {};
         {
-            auto r = vvvv::CreateVkImage(device.value())
-                         .with([&](auto& opts) {
-                             opts.info.imageType = VK_IMAGE_TYPE_2D;
-                             opts.info.format = VK_FORMAT_B8G8R8A8_UNORM;
-                             opts.info.extent = VkExtent3D { .width = 512, .height = 512, .depth = 1 };
-                             opts.info.mipLevels = 1;
-                             opts.info.arrayLayers = 1;
-                             opts.info.samples = VK_SAMPLE_COUNT_1_BIT;
-                             opts.info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return vvvv::Error::wrap("creating VkImage for output image", r.error());
+            const auto info = vvvv::vkStruct<VkImageCreateInfo>(
+                vvvv::VkStructOptions<VkImageCreateInfo>::plain(),
+                [&](auto& v) {
+                    v.imageType = VK_IMAGE_TYPE_2D;
+                    v.format = VK_FORMAT_B8G8R8A8_UNORM;
+                    v.extent = VkExtent3D { .width = 512, .height = 512, .depth = 1 };
+                    v.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+                }
+            );
+
+            VkImage h = VK_NULL_HANDLE;
+            const auto r = vkCreateImage(device.value(), &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("creating VkImage for output image", vvvv::vkResultError(r));
             }
 
-            image = std::move(r.ok());
+            image = vvvv::Scoped(h, { .device = device.value(), .allocator = allocator });
         }
 
         vvvv::Scoped<VkDeviceMemory> memory {};
