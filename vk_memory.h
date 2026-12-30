@@ -116,41 +116,6 @@ public:
 } // namespace vvvv
 
 namespace vvvv {
-struct BindVkBufferMemory {
-public:
-    explicit BindVkBufferMemory(VkDevice device)
-        : device(device)
-    {
-    }
-
-public:
-    Error operator()() const noexcept
-    {
-        const auto result = vkBindBufferMemory2(device, infos.size(), infos.data());
-        if (result != VK_SUCCESS) {
-            return Error(std::format("{}", result));
-        }
-
-        return Error::none();
-    }
-
-public:
-    template <typename F>
-        requires std::invocable<F&, BindVkBufferMemory&>
-        && std::same_as<std::invoke_result_t<F&, BindVkBufferMemory&>, void>
-    BindVkBufferMemory& with(F&& options) noexcept(std::is_nothrow_invocable_v<F&, BindVkBufferMemory&>)
-    {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
-    }
-
-public:
-    VkDevice device = VK_NULL_HANDLE;
-    std::span<const VkBindBufferMemoryInfo> infos;
-};
-} // namespace vvvv
-
-namespace vvvv {
 struct BindVkImageMemory {
 public:
     explicit BindVkImageMemory(VkDevice device)

@@ -226,12 +226,9 @@ public:
                     }),
                 });
 
-                const auto err = BindVkBufferMemory(device)
-                                     .with([&](auto& opts) {
-                                         opts.infos = infos;
-                                     })();
-                if (err.has()) {
-                    return Result::Error(Error::wrap("binding VkBuffer memory for staging buffer", err));
+                const auto r = vkBindBufferMemory2(device, infos.size(), infos.data());
+                if (r != VK_SUCCESS) {
+                    return Result::Error(Error::wrap("binding VkBuffer memory for staging buffer", vkResultError(r)));
                 }
             }
 
