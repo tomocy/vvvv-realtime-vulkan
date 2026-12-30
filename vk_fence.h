@@ -1,8 +1,11 @@
 #pragma once
 
 #include <concepts>
+#include <cstdint>
+#include <format>
 #include <functional>
 #include <span>
+#include <type_traits>
 #include <utility>
 #include <vulkan/vulkan_core.h>
 

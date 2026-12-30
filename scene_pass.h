@@ -1,7 +1,10 @@
 #pragma once
 
 #include <array>
+#include <concepts>
 #include <functional>
+#include <type_traits>
+#include <utility>
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"

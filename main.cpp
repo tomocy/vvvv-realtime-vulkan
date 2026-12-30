@@ -1,9 +1,14 @@
 #include <array>
+#include <cassert>
 #include <cstddef>
+#include <cstdint>
+#include <format>
 #include <iostream>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
+#include <vulkan/vk_platform.h>
 #include <vulkan/vulkan_core.h>
 
 #include "bmp.h"

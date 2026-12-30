@@ -2,7 +2,11 @@
 
 #include <cstddef>
 #include <filesystem>
+#include <format>
 #include <fstream>
+#include <ios>
+#include <span>
+#include <utility>
 #include <vector>
 
 #include "error.h"

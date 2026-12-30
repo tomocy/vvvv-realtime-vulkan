@@ -1,8 +1,12 @@
 #pragma once
 
+#include <array>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <type_traits>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -12,6 +16,7 @@
 #include "scoped.h"
 #include "vk_pipeline.h"
 #include "vk_shader.h"
+#include "vk_struct.h"
 
 namespace vvvv {
 struct VkGraphicsKernel {

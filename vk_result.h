@@ -1,7 +1,8 @@
 #pragma once
 
 #include <format>
-#include <vulkan/vulkan.h>
+#include <string_view>
+#include <vulkan/vulkan_core.h>
 
 template <>
 struct std::formatter<VkResult> : std::formatter<std::string_view> {

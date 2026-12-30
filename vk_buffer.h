@@ -1,6 +1,8 @@
 #pragma once
 
+#include <concepts>
 #include <format>
+#include <type_traits>
 #include <vulkan/vulkan_core.h>
 
 #include "error.h"

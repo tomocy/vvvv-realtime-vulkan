@@ -1,8 +1,12 @@
 #pragma once
 
 #include <array>
+#include <cassert>
+#include <concepts>
+#include <format>
 #include <functional>
 #include <span>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #include <vulkan/vulkan_core.h>

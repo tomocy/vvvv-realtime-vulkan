@@ -1,7 +1,10 @@
 #pragma once
 
 #include <concepts>
+#include <cstdint>
+#include <format>
 #include <functional>
+#include <type_traits>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
