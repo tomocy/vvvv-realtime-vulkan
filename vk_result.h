@@ -4,6 +4,8 @@
 #include <string_view>
 #include <vulkan/vulkan_core.h>
 
+#include "error.h"
+
 template <>
 struct std::formatter<VkResult> : std::formatter<std::string_view> {
     auto format(VkResult const& v, auto& ctx) const
@@ -159,3 +161,10 @@ struct std::formatter<VkResult> : std::formatter<std::string_view> {
         return std::formatter<std::string_view>::format(s, ctx);
     }
 };
+
+namespace vvvv {
+[[nodiscard]] inline Error vkResultError(VkResult r)
+{
+    return Error(std::format("{}", r));
+}
+} // namespace vvvv
