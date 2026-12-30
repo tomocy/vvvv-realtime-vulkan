@@ -25,23 +25,6 @@ public:
     }
 };
 
-template <typename T>
-    requires ScopedConcept<T>
-struct ScopedTrait<OnVkDeviceMemory<T>> {
-public:
-    struct Owner {
-        ScopedTrait<T>::Owner value;
-        ScopedTrait<VkDeviceMemory>::Owner memory;
-    };
-
-public:
-    static void drop(OnVkDeviceMemory<T>& v, const Owner& owner)
-    {
-        ScopedTrait<T>::drop(v.value, owner.value);
-        ScopedTrait<VkDeviceMemory>::drop(v.memory, owner.memory);
-    }
-};
-
 template <>
 struct ScopedTrait<MappedVkDeviceMemory> {
 public:
@@ -58,6 +41,23 @@ public:
         }
 
         vkUnmapMemory(owner.device, owner.memory);
+    }
+};
+
+template <typename T>
+    requires ScopedConcept<T>
+struct ScopedTrait<OnVkDeviceMemory<T>> {
+public:
+    struct Owner {
+        ScopedTrait<T>::Owner value;
+        ScopedTrait<VkDeviceMemory>::Owner memory;
+    };
+
+public:
+    static void drop(OnVkDeviceMemory<T>& v, const Owner& owner)
+    {
+        ScopedTrait<T>::drop(v.value, owner.value);
+        ScopedTrait<VkDeviceMemory>::drop(v.memory, owner.memory);
     }
 };
 } // namespace vvvv

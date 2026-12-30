@@ -6,25 +6,6 @@
 
 namespace vvvv {
 template <>
-struct ScopedTrait<VkCommandPool> {
-public:
-    struct Owner {
-        VkDevice device = VK_NULL_HANDLE;
-        VkAllocationCallbacks* allocator = nullptr;
-    };
-
-public:
-    static void drop(VkCommandPool& commandPool, const Owner& owner)
-    {
-        if (commandPool == VK_NULL_HANDLE) {
-            return;
-        }
-
-        vkDestroyCommandPool(owner.device, commandPool, owner.allocator);
-    }
-};
-
-template <>
 struct ScopedTrait<VkCommandBuffer> {
 public:
     struct Owner {
@@ -40,6 +21,25 @@ public:
         }
 
         vkFreeCommandBuffers(owner.device, owner.commandPool, 1, &commandBuffer);
+    }
+};
+
+template <>
+struct ScopedTrait<VkCommandPool> {
+public:
+    struct Owner {
+        VkDevice device = VK_NULL_HANDLE;
+        VkAllocationCallbacks* allocator = nullptr;
+    };
+
+public:
+    static void drop(VkCommandPool& commandPool, const Owner& owner)
+    {
+        if (commandPool == VK_NULL_HANDLE) {
+            return;
+        }
+
+        vkDestroyCommandPool(owner.device, commandPool, owner.allocator);
     }
 };
 } // namespace vvvv
