@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <span>
 #include <vulkan/vulkan_core.h>
 
 #include "vk_struct_core.h"
@@ -26,6 +28,14 @@ struct VkStructOptions<VkGraphicsPipelineCreateInfo> {
     static constexpr auto sType() noexcept
     {
         return [](VkGraphicsPipelineCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO; };
+    }
+
+    static constexpr auto stages(std::span<const VkPipelineShaderStageCreateInfo> stages) noexcept
+    {
+        return [stages](VkGraphicsPipelineCreateInfo& v) constexpr {
+            v.stageCount = static_cast<uint32_t>(stages.size());
+            v.pStages = stages.data();
+        };
     }
 };
 
