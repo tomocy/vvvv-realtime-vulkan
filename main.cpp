@@ -290,17 +290,18 @@ vvvv::Error run()
             }
 
             {
-                auto r = vvvv::AllocateVkDeviceMemory(device.value())
-                             .with([&](auto& opts) {
-                                 opts.info.allocationSize = reqs.memoryRequirements.size;
-                                 opts.info.memoryTypeIndex = typeIndex;
-                                 opts.allocator = allocator;
-                             })();
-                if (!r.isOK()) {
-                    return vvvv::Error::wrap("allocating VkDeviceMemory for output image", r.error());
+                const auto info = vvvv::vkStruct<VkMemoryAllocateInfo>([&](auto& v) {
+                    v.allocationSize = reqs.memoryRequirements.size;
+                    v.memoryTypeIndex = typeIndex;
+                });
+
+                VkDeviceMemory h = VK_NULL_HANDLE;
+                const auto r = vkAllocateMemory(device.value(), &info, allocator, &h);
+                if (r != VK_SUCCESS) {
+                    return vvvv::Error::wrap("allocating VkDeviceMemory for output image", vvvv::vkResultError(r));
                 }
 
-                memory = std::move(r.ok());
+                memory = vvvv::Scoped(h, { .device = device.value(), .allocator = allocator });
             }
         }
         {

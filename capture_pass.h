@@ -204,17 +204,18 @@ public:
                 }
 
                 {
-                    auto r = AllocateVkDeviceMemory(device)
-                                 .with([&](auto& opts) {
-                                     opts.info.allocationSize = reqs.memoryRequirements.size;
-                                     opts.info.memoryTypeIndex = typeIndex;
-                                     opts.allocator = allocator;
-                                 })();
-                    if (!r.isOK()) {
-                        return Result::Error(Error::wrap("allocating VkDeviceMemory for staging buffer", r.error()));
+                    const auto info = vkStruct<VkMemoryAllocateInfo>([&](auto& v) {
+                        v.allocationSize = reqs.memoryRequirements.size;
+                        v.memoryTypeIndex = typeIndex;
+                    });
+
+                    VkDeviceMemory h = VK_NULL_HANDLE;
+                    const auto r = vkAllocateMemory(device, &info, allocator, &h);
+                    if (r != VK_SUCCESS) {
+                        return Result::Error(Error::wrap("allocating VkDeviceMemory for staging buffer", vkResultError(r)));
                     }
 
-                    memory = std::move(r.ok());
+                    memory = Scoped(h, { .device = device, .allocator = allocator });
                 }
             }
             {
