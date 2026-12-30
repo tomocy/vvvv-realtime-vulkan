@@ -11,5 +11,14 @@ struct VkStructOptions<VkImageCreateInfo> {
     {
         return [](VkImageCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO; };
     }
+
+    static constexpr auto plain() noexcept
+    {
+        return [](VkImageCreateInfo& v) constexpr {
+            v.mipLevels = 1;
+            v.arrayLayers = 1;
+            v.samples = VK_SAMPLE_COUNT_1_BIT;
+        };
+    }
 };
 } // namespace vvvv
