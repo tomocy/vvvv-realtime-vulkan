@@ -13,7 +13,6 @@
 #include "error.h"
 #include "result.h"
 #include "scoped.h"
-#include "vk_copy.h"
 #include "vk_memory.h"
 #include "vk_result.h"
 #include "vk_struct.h"
@@ -89,15 +88,15 @@ public:
                 }),
             });
 
-            CopyVkImageToVkBuffer()
-                .with([&](auto& opts) {
-                    opts.info.srcImage = image_;
-                    opts.info.srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-                    opts.info.dstBuffer = stagingBuffer_.value().value;
-                    opts.info.regionCount = regions.size();
-                    opts.info.pRegions = regions.data();
-                })
-                .record(commandBuffer);
+            const auto info = vkStruct<VkCopyImageToBufferInfo2>([&](auto& v) {
+                v.srcImage = image_;
+                v.srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+                v.dstBuffer = stagingBuffer_.value().value;
+                v.regionCount = regions.size();
+                v.pRegions = regions.data();
+            });
+
+            vkCmdCopyImageToBuffer2(commandBuffer, &info);
         }
         {
             const auto bufferBarriers = std::to_array({
