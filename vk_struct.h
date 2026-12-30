@@ -128,14 +128,6 @@ struct VkStructOptions<VkBindImageMemoryInfo> {
 };
 
 template <>
-struct VkStructOptions<VkImageViewCreateInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkImageViewCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO; };
-    }
-};
-
-template <>
 struct VkStructOptions<VkCommandPoolCreateInfo> {
     static constexpr auto sType() noexcept
     {

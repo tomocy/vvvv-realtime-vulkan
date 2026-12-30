@@ -21,4 +21,12 @@ struct VkStructOptions<VkImageCreateInfo> {
         };
     }
 };
+
+template <>
+struct VkStructOptions<VkImageViewCreateInfo> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkImageViewCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO; };
+    }
+};
 } // namespace vvvv
