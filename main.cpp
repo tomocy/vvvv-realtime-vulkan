@@ -466,14 +466,16 @@ vvvv::Error run()
         {
             const auto commandBuffers = std::to_array({ commandBuffer.value() });
 
-            const auto err = vvvv::SubmitToVkQueue(queue)
-                                 .with([&](auto& opts) {
-                                     opts.info.commandBufferCount = commandBuffers.size();
-                                     opts.info.pCommandBuffers = commandBuffers.data();
-                                     opts.fence = fence.value();
-                                 })();
-            if (err.has()) {
-                return vvvv::Error::wrap("submitting to VkQueue", err);
+            const auto infos = std::to_array({
+                vvvv::vkStruct<VkSubmitInfo>([&](auto& v) {
+                    v.commandBufferCount = commandBuffers.size();
+                    v.pCommandBuffers = commandBuffers.data();
+                }),
+            });
+
+            const auto r = vkQueueSubmit(queue, infos.size(), infos.data(), fence.value());
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("submitting to VkQueue", vvvv::vkResultError(r));
             }
         }
         {
