@@ -61,3 +61,19 @@ public:
     }
 };
 } // namespace vvvv
+
+namespace vvvv {
+template <VkStructConcept T>
+constexpr void* chainVkStructs(T& v) noexcept
+{
+    v.pNext = nullptr;
+    return &v;
+}
+
+template <VkStructConcept T, VkStructConcept... Ts>
+constexpr void* chainVkStructs(T& v, Ts&... rest) noexcept
+{
+    v.pNext = chainVkStructs(rest...);
+    return &v;
+}
+} // namespace vvvv
