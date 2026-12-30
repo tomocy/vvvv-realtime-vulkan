@@ -14,9 +14,9 @@
 #include "result.h"
 #include "scoped.h"
 #include "vk_barrier.h"
-#include "vk_buffer.h"
 #include "vk_copy.h"
 #include "vk_memory.h"
+#include "vk_result.h"
 #include "vk_struct.h"
 
 namespace vvvv {
@@ -173,18 +173,18 @@ public:
         {
             Scoped<VkBuffer> buffer {};
             {
-                auto r = CreateVkBuffer(device)
-                             .with([&](auto& opts) {
-                                 opts.info.size = static_cast<VkDeviceSize>(extent.width) * extent.height * bytesPerPixel;
-                                 opts.info.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-                                 opts.info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-                                 opts.allocator = allocator;
-                             })();
-                if (!r.isOK()) {
-                    return Result::Error(Error::wrap("creating VkBuffer for staging buffer", r.error()));
+                const auto info = vkStruct<VkBufferCreateInfo>([&](auto& v) {
+                    v.size = static_cast<VkDeviceSize>(extent.width) * extent.height * bytesPerPixel;
+                    v.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+                });
+
+                VkBuffer h = VK_NULL_HANDLE;
+                const auto r = vkCreateBuffer(device, &info, allocator, &h);
+                if (r != VK_SUCCESS) {
+                    return Result::Error(Error::wrap("creating VkBuffer for staging buffer", vkResultError(r)));
                 }
 
-                buffer = std::move(r.ok());
+                buffer = Scoped(h, { .device = device, .allocator = allocator });
             }
 
             Scoped<VkDeviceMemory> memory {};
