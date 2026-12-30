@@ -14,7 +14,6 @@
 #include "file.h"
 #include "result.h"
 #include "scoped.h"
-#include "vk_pipeline.h"
 #include "vk_result.h"
 #include "vk_struct.h"
 
@@ -137,26 +136,27 @@ public:
                 }),
             });
 
-            auto r = CreateVkGraphicsPipeline(device)
-                         .with([&](auto& opts) {
-                             opts.info.pNext = &renderingInfo;
-                             opts.info.layout = pipelineLayout.value();
-                             opts.info.stageCount = static_cast<uint32_t>(stages.size());
-                             opts.info.pStages = stages.data();
-                             opts.info.pVertexInputState = &vertexInputState;
-                             opts.info.pInputAssemblyState = &inputAssemblyState;
-                             opts.info.pViewportState = &viewportState;
-                             opts.info.pRasterizationState = &rasterizationState;
-                             opts.info.pMultisampleState = &multisampleState;
-                             opts.info.pColorBlendState = &colorBlendState;
-                             opts.info.pDynamicState = &dynamicState;
-                             opts.allocator = allocator;
-                         })();
-            if (!r.isOK()) {
-                return Result::Error(Error::wrap("creating VkGraphicsPipeline", r.error()));
+            const auto info = vkStruct<VkGraphicsPipelineCreateInfo>([&](auto& v) {
+                v.pNext = &renderingInfo;
+                v.layout = pipelineLayout.value();
+                v.stageCount = static_cast<uint32_t>(stages.size());
+                v.pStages = stages.data();
+                v.pVertexInputState = &vertexInputState;
+                v.pInputAssemblyState = &inputAssemblyState;
+                v.pViewportState = &viewportState;
+                v.pRasterizationState = &rasterizationState;
+                v.pMultisampleState = &multisampleState;
+                v.pColorBlendState = &colorBlendState;
+                v.pDynamicState = &dynamicState;
+            });
+
+            VkPipeline h = VK_NULL_HANDLE;
+            const auto r = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &info, allocator, &h);
+            if (r != VK_SUCCESS) {
+                return Result::Error(Error::wrap("creating VkGraphicsPipeline", vkResultError(r)));
             }
 
-            pipeline = std::move(r.ok());
+            pipeline = Scoped(h, { .device = device, .allocator = allocator });
         }
 
         return Result::OK(
@@ -194,13 +194,13 @@ public:
 
     VkPipelineViewportStateCreateInfo viewportState = vkStruct<VkPipelineViewportStateCreateInfo>();
 
-    VkPipelineRasterizationStateCreateInfo rasterizationState = vkStruct<VkPipelineRasterizationStateCreateInfo>([](auto& v) {
-        v.lineWidth = 1.0;
-    });
+    VkPipelineRasterizationStateCreateInfo rasterizationState = vkStruct<VkPipelineRasterizationStateCreateInfo>(
+        VkStructOptions<VkPipelineRasterizationStateCreateInfo>::plain()
+    );
 
-    VkPipelineMultisampleStateCreateInfo multisampleState = vkStruct<VkPipelineMultisampleStateCreateInfo>([](auto& v) {
-        v.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
-    });
+    VkPipelineMultisampleStateCreateInfo multisampleState = vkStruct<VkPipelineMultisampleStateCreateInfo>(
+        VkStructOptions<VkPipelineMultisampleStateCreateInfo>::plain()
+    );
 
     VkPipelineColorBlendStateCreateInfo colorBlendState = vkStruct<VkPipelineColorBlendStateCreateInfo>();
     VkPipelineDynamicStateCreateInfo dynamicState = vkStruct<VkPipelineDynamicStateCreateInfo>();
