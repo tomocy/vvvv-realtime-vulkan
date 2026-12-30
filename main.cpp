@@ -402,9 +402,9 @@ vvvv::Error run()
     constexpr size_t renderFrameCount = 10;
     for (size_t i = 0; i < renderFrameCount; ++i) {
         {
-            const auto err = vvvv::ResetVkCommandBuffer(commandBuffer.value())();
-            if (err.has()) {
-                return vvvv::Error::wrap("resetting VkCommandBuffer", err);
+            const auto r = vkResetCommandBuffer(commandBuffer.value(), 0);
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("resetting VkCommandBuffer", vvvv::vkResultError(r));
             }
         }
         {
