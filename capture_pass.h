@@ -4,6 +4,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <functional>
 #include <span>
 #include <type_traits>
@@ -191,16 +192,19 @@ public:
 
                 uint32_t typeIndex = 0;
                 {
-                    const auto r = FindVkDeviceMemoryTypeIndex(physicalDevice)
-                                       .with([&](auto& opts) {
-                                           opts.typeBits = reqs.memoryRequirements.memoryTypeBits;
-                                           opts.propFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-                                       })();
-                    if (!r.isOK()) {
-                        return Result::Error(Error::wrap("finding VkDeviceMemory type index for staging buffer", r.error()));
+                    const auto typeBits = reqs.memoryRequirements.memoryTypeBits;
+                    const auto propFlags = static_cast<VkMemoryPropertyFlags>(0)
+                        | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT
+                        | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+                    const auto r = findVkMemoryTypeIndex(memoryProperties, typeBits, propFlags);
+                    if (!r.has_value()) {
+                        return Result::Error(Error::wrap(
+                            "finding VkDeviceMemory type index for staging buffer",
+                            Error(std::format("no suitable type (typeBits: {}, propFlags: {})", typeBits, propFlags))
+                        ));
                     }
 
-                    typeIndex = r.ok();
+                    typeIndex = *r;
                 }
 
                 {
@@ -281,7 +285,7 @@ public:
     }
 
 public:
-    VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
+    VkPhysicalDeviceMemoryProperties memoryProperties {};
     VkDevice device = VK_NULL_HANDLE;
     VkImage image = VK_NULL_HANDLE;
     VkImageLayout imageLayout = VK_IMAGE_LAYOUT_UNDEFINED;

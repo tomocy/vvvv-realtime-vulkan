@@ -189,6 +189,13 @@ vvvv::Error run()
         std::cout << "VkQueueFamilyIndex: " << queueFamilyIndex << "\n";
     }
 
+    VkPhysicalDeviceMemoryProperties memoryProperties {};
+    {
+        auto props = vvvv::vkStruct<VkPhysicalDeviceMemoryProperties2>();
+        vkGetPhysicalDeviceMemoryProperties2(physicalDevice, &props);
+        memoryProperties = props.memoryProperties;
+    }
+
     vvvv::Scoped<VkDevice> device {};
     VkQueue queue {};
     {
@@ -278,15 +285,16 @@ vvvv::Error run()
 
             uint32_t typeIndex = 0;
             {
-                const auto r = vvvv::FindVkDeviceMemoryTypeIndex(physicalDevice)
-                                   .with([&](auto& opts) {
-                                       opts.typeBits = reqs.memoryRequirements.memoryTypeBits;
-                                   })();
-                if (!r.isOK()) {
-                    return vvvv::Error::wrap("finding VkDeviceMemory type index for output image", r.error());
+                const auto typeBits = reqs.memoryRequirements.memoryTypeBits;
+                const auto r = vvvv::findVkMemoryTypeIndex(memoryProperties, typeBits, 0);
+                if (!r.has_value()) {
+                    return vvvv::Error::wrap(
+                        "finding VkDeviceMemory type index for output image",
+                        vvvv::Error(std::format("no suitable type (typeBits: {})", typeBits))
+                    );
                 }
 
-                typeIndex = r.ok();
+                typeIndex = *r;
             }
 
             {
@@ -381,7 +389,7 @@ vvvv::Error run()
     {
         auto r = vvvv::CreateCapturePass()
                      .with([&](auto& opts) noexcept {
-                         opts.physicalDevice = physicalDevice;
+                         opts.memoryProperties = memoryProperties;
                          opts.device = device.value();
                          opts.image = outputImage.value().value;
                          opts.imageLayout = VK_IMAGE_LAYOUT_ATTACHMENT_OPTIMAL;
