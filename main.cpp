@@ -484,10 +484,9 @@ vvvv::Error run()
             const auto commandBuffers = std::to_array({ commandBuffer.value() });
 
             const auto infos = std::to_array({
-                vvvv::vkStruct<VkSubmitInfo>([&](auto& v) {
-                    v.commandBufferCount = commandBuffers.size();
-                    v.pCommandBuffers = commandBuffers.data();
-                }),
+                vvvv::vkStruct<VkSubmitInfo>(
+                    vvvv::VkStructOptions<VkSubmitInfo>::commandBuffers(commandBuffers)
+                ),
             });
 
             const auto r = vkQueueSubmit(queue, infos.size(), infos.data(), fence.value());
