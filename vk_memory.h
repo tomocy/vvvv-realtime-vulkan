@@ -3,6 +3,7 @@
 #include <concepts>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <type_traits>
 #include <vulkan/vulkan_core.h>
 
@@ -112,4 +113,23 @@ public:
     uint32_t typeBits = 0;
     VkMemoryPropertyFlags propFlags = 0;
 };
+} // namespace vvvv
+
+namespace vvvv {
+[[nodiscard]] inline std::optional<uint32_t> findVkMemoryTypeIndex(
+    const VkPhysicalDeviceMemoryProperties& props,
+    uint32_t typeBits,
+    VkMemoryPropertyFlags propFlags
+) noexcept
+{
+    for (uint32_t i = 0; i < props.memoryTypeCount; ++i) {
+        const auto typeMatch = (typeBits & (1U << i)) != 0;
+        const auto propMatch = (props.memoryTypes[i].propertyFlags & propFlags) == propFlags;
+        if (typeMatch && propMatch) {
+            return i;
+        }
+    }
+
+    return std::nullopt;
+}
 } // namespace vvvv
