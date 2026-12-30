@@ -15,6 +15,7 @@ struct VkStructOptions;
 template <typename T>
 concept VkStructConcept = requires(T v) {
     { v.sType } -> std::same_as<VkStructureType&>;
+    v.pNext;
 } && requires(T& v) {
     { std::invoke(VkStructOptions<T>::sType(), v) } -> std::same_as<void>;
 };
