@@ -410,12 +410,9 @@ vvvv::Error run()
         {
             const auto fences = std::to_array({ fence.value() });
 
-            const auto err = vvvv::ResetVkFences(device.value())
-                                 .with([&](auto& opts) {
-                                     opts.fences = fences;
-                                 })();
-            if (err.has()) {
-                return vvvv::Error::wrap("resetting VkFence", err);
+            const auto r = vkResetFences(device.value(), fences.size(), fences.data());
+            if (r != VK_SUCCESS) {
+                return vvvv::Error::wrap("resetting VkFence", vvvv::vkResultError(r));
             }
         }
         {
