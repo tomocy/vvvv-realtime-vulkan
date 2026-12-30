@@ -107,6 +107,14 @@ struct VkStructOptions<VkPipelineColorBlendStateCreateInfo> {
     {
         return [](VkPipelineColorBlendStateCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO; };
     }
+
+    static constexpr auto attachments(std::span<const VkPipelineColorBlendAttachmentState> attachments) noexcept
+    {
+        return [attachments](VkPipelineColorBlendStateCreateInfo& v) constexpr {
+            v.attachmentCount = static_cast<uint32_t>(attachments.size());
+            v.pAttachments = attachments.data();
+        };
+    }
 };
 
 template <>
