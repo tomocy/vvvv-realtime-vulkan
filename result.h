@@ -51,26 +51,26 @@ struct Result {
             return std::holds_alternative<V>(data_);
         }
 
-        V& ok() noexcept
+        [[nodiscard]] V& ok() noexcept
         {
             assert(isOK());
-            return std::get<V>(data_);
+            return *std::get_if<V>(&data_);
         }
-        const V& ok() const noexcept
+        [[nodiscard]] const V& ok() const noexcept
         {
             assert(isOK());
-            return std::get<V>(data_);
+            return *std::get_if<V>(&data_);
         }
 
-        E& error() noexcept
+        [[nodiscard]] E& error() noexcept
         {
             assert(!isOK());
-            return std::get<E>(data_);
+            return *std::get_if<E>(&data_);
         }
-        const E& error() const noexcept
+        [[nodiscard]] const E& error() const noexcept
         {
             assert(!isOK());
-            return std::get<E>(data_);
+            return *std::get_if<E>(&data_);
         }
 
     private:
