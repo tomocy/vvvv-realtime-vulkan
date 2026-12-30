@@ -20,4 +20,12 @@ struct VkStructOptions<VkCommandBufferAllocateInfo> {
         return [](VkCommandBufferAllocateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO; };
     }
 };
+
+template <>
+struct VkStructOptions<VkCommandBufferBeginInfo> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkCommandBufferBeginInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO; };
+    }
+};
 } // namespace vvvv

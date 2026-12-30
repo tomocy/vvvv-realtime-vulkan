@@ -135,14 +135,6 @@ struct VkStructOptions<VkBindImageMemoryInfo> {
 };
 
 template <>
-struct VkStructOptions<VkCommandBufferBeginInfo> {
-    static constexpr auto sType() noexcept
-    {
-        return [](VkCommandBufferBeginInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO; };
-    }
-};
-
-template <>
 struct VkStructOptions<VkRenderingInfo> {
     static constexpr auto sType() noexcept
     {
