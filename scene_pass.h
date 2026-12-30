@@ -43,7 +43,16 @@ public:
             }),
         });
 
-        VkDynamicRendering([&](auto commandBuffer) {
+        const auto info = vkStruct<VkRenderingInfo>(
+            VkStructOptions<VkRenderingInfo>::plain(),
+            [&](auto& v) {
+                v.renderArea.extent = renderExtent;
+                v.colorAttachmentCount = colorAttachments.size();
+                v.pColorAttachments = colorAttachments.data();
+            }
+        );
+
+        withVkRendering(commandBuffer, info, [&](VkCommandBuffer commandBuffer) {
             const auto viewports = std::to_array({
                 VkViewport {
                     .width = static_cast<float>(renderExtent.width),
@@ -58,13 +67,7 @@ public:
             vkCmdSetScissor(commandBuffer, 0, scissors.size(), scissors.data());
 
             triangleKernel_.draw(commandBuffer, 3);
-        })
-            .with([&](auto& opts) {
-                opts.info.renderArea.extent = renderExtent;
-                opts.info.colorAttachmentCount = colorAttachments.size();
-                opts.info.pColorAttachments = colorAttachments.data();
-            })
-            .record(commandBuffer);
+        });
     }
 
 private:

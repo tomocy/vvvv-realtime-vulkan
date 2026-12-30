@@ -8,7 +8,6 @@
 
 #include "error.h"
 #include "vk_result.h"
-#include "vk_struct.h"
 
 namespace vvvv {
 template <typename F>
@@ -41,41 +40,19 @@ template <typename F>
 } // namespace vvvv
 
 namespace vvvv {
-template <typename R = decltype([](VkCommandBuffer) constexpr {})>
-    requires std::invocable<const R&, VkCommandBuffer>
-    && std::same_as<std::invoke_result_t<const R&, VkCommandBuffer>, void>
-struct VkDynamicRendering {
-public:
-    explicit VkDynamicRendering(R f) noexcept
-        : f(std::move(f))
-    {
-    }
+template <typename F>
+    requires std::invocable<F&, VkCommandBuffer>
+    && std::same_as<std::invoke_result_t<F&, VkCommandBuffer>, void>
+void withVkRendering(
+    VkCommandBuffer commandBuffer,
+    const VkRenderingInfo& info,
+    F&& f
+) noexcept(std::is_nothrow_invocable_v<F&, VkCommandBuffer>)
+{
+    vkCmdBeginRendering(commandBuffer, &info);
 
-public:
-    void record(VkCommandBuffer commandBuffer) const noexcept(std::is_nothrow_invocable_v<const R&, VkCommandBuffer>)
-    {
-        vkCmdBeginRendering(commandBuffer, &info);
+    std::invoke(std::forward<F>(f), commandBuffer);
 
-        std::invoke(f, commandBuffer);
-
-        vkCmdEndRendering(commandBuffer);
-    }
-
-public:
-    template <typename F>
-        requires std::invocable<F&, VkDynamicRendering&>
-        && std::same_as<std::invoke_result_t<F&, VkDynamicRendering&>, void>
-    VkDynamicRendering& with(F&& options)
-    {
-        std::invoke(std::forward<F>(options), *this);
-        return *this;
-    }
-
-public:
-    VkRenderingInfo info = vkStruct<VkRenderingInfo>([](auto& v) {
-        v.layerCount = 1;
-    });
-
-    R f;
-};
+    vkCmdEndRendering(commandBuffer);
+}
 } // namespace vvvv
