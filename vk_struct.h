@@ -1,36 +1,8 @@
 #pragma once
 
-#include <array>
-#include <concepts>
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <utility>
 #include <vulkan/vulkan_core.h>
 
-namespace vvvv {
-template <typename T>
-struct VkStructOptions;
-
-template <typename T>
-concept VkStructConcept = requires(T v) {
-    { v.sType } -> std::same_as<VkStructureType&>;
-} && requires(T& v) {
-    { std::invoke(VkStructOptions<T>::sType(), v) } -> std::same_as<void>;
-};
-
-template <typename T, typename F = decltype([](T&) constexpr {})>
-    requires VkStructConcept<T>
-    && std::invocable<F&, T&>
-    && std::same_as<std::invoke_result_t<F&, T&>, void>
-constexpr T vkStruct(F&& f = {}) noexcept(std::is_nothrow_invocable_v<F&, T&>)
-{
-    T v {};
-    std::invoke(VkStructOptions<T>::sType(), v);
-    std::invoke(std::forward<F>(f), v);
-    return v;
-}
-} // namespace vvvv
+#include "vk_struct_core.h" // IWYU pragma: export
 
 namespace vvvv {
 template <>
@@ -358,35 +330,6 @@ struct VkStructOptions<VkCopyImageToBufferInfo2> {
     static constexpr auto sType() noexcept
     {
         return [](VkCopyImageToBufferInfo2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_COPY_IMAGE_TO_BUFFER_INFO_2; };
-    }
-};
-} // namespace vvvv
-
-namespace vvvv {
-template <typename T>
-concept VkBaseOutStructureConcept = requires(T v) {
-    { v.sType } -> std::same_as<VkStructureType&>;
-    { v.pNext } -> std::same_as<void*&>;
-};
-} // namespace vvvv
-
-namespace vvvv {
-struct ChainVkBaseOutStructures {
-public:
-    template <VkBaseOutStructureConcept... Ts>
-    constexpr void* operator()(Ts&... vs) const noexcept
-    {
-        static_assert(sizeof...(vs) > 0);
-
-        auto structs = std::to_array<VkBaseOutStructure*>({
-            reinterpret_cast<VkBaseOutStructure*>(&vs)..., // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast
-        });
-        for (size_t i = 0; i < structs.size() - 1; ++i) {
-            structs[i]->pNext = structs[i + 1];
-        }
-        structs.back()->pNext = nullptr;
-
-        return structs.front();
     }
 };
 } // namespace vvvv
