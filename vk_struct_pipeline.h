@@ -12,4 +12,12 @@ struct VkStructOptions<VkPipelineLayoutCreateInfo> {
         return [](VkPipelineLayoutCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO; };
     }
 };
+
+template <>
+struct VkStructOptions<VkPipelineRenderingCreateInfo> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkPipelineRenderingCreateInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO; };
+    }
+};
 } // namespace vvvv

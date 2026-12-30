@@ -97,6 +97,21 @@ public:
                 VK_DYNAMIC_STATE_SCISSOR,
             });
 
+            auto colorBlendAttachment = VkPipelineColorBlendAttachmentState {};
+            colorBlendAttachment.colorWriteMask = static_cast<VkFlags>(0)
+                | VK_COLOR_COMPONENT_R_BIT
+                | VK_COLOR_COMPONENT_G_BIT
+                | VK_COLOR_COMPONENT_B_BIT
+                | VK_COLOR_COMPONENT_A_BIT;
+
+            const auto colorBlendAttachments = std::to_array({
+                colorBlendAttachment,
+            });
+
+            const auto colorAttachmentFormats = std::to_array({
+                VK_FORMAT_B8G8R8A8_UNORM,
+            });
+
             auto r = CreateVkGraphicsKernel(device).with([&](auto& opts) {
                 opts.vertexShaderFilepath = "build/shader/triangle.vertex.spv";
                 opts.fragmentShaderFilepath = "build/shader/triangle.fragment.spv";
@@ -104,6 +119,10 @@ public:
                 opts.viewportState.scissorCount = 1;
                 opts.dynamicState.dynamicStateCount = dynamicState.size();
                 opts.dynamicState.pDynamicStates = dynamicState.data();
+                opts.colorBlendState.attachmentCount = colorBlendAttachments.size();
+                opts.colorBlendState.pAttachments = colorBlendAttachments.data();
+                opts.renderingInfo.colorAttachmentCount = colorAttachmentFormats.size();
+                opts.renderingInfo.pColorAttachmentFormats = colorAttachmentFormats.data();
                 opts.allocator = allocator;
             })();
             if (!r.isOK()) {

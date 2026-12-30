@@ -139,6 +139,7 @@ public:
 
             auto r = CreateVkGraphicsPipeline(device)
                          .with([&](auto& opts) {
+                             opts.info.pNext = &renderingInfo;
                              opts.info.layout = pipelineLayout.value();
                              opts.info.stageCount = static_cast<uint32_t>(stages.size());
                              opts.info.pStages = stages.data();
@@ -203,6 +204,8 @@ public:
 
     VkPipelineColorBlendStateCreateInfo colorBlendState = vkStruct<VkPipelineColorBlendStateCreateInfo>();
     VkPipelineDynamicStateCreateInfo dynamicState = vkStruct<VkPipelineDynamicStateCreateInfo>();
+
+    VkPipelineRenderingCreateInfo renderingInfo = vkStruct<VkPipelineRenderingCreateInfo>();
 
     VkAllocationCallbacks* allocator = nullptr;
 };
