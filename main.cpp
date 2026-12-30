@@ -19,7 +19,6 @@
 #include "vk_command.h"
 #include "vk_debug.h"
 #include "vk_device.h"
-#include "vk_instance.h"
 #include "vk_memory.h"
 #include "vk_pfn.h"
 #include "vk_result.h"
@@ -99,20 +98,21 @@ vvvv::Error run()
             VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
         });
 
-        auto r = vvvv::CreateVkInstance()
-                     .with([&](auto& opts) {
-                         opts.info.pApplicationInfo = &appInfo;
-                         opts.info.ppEnabledLayerNames = layerNames.data();
-                         opts.info.enabledLayerCount = layerNames.size();
-                         opts.info.ppEnabledExtensionNames = extensionNames.data();
-                         opts.info.enabledExtensionCount = extensionNames.size();
-                         opts.allocator = allocator;
-                     })();
-        if (!r.isOK()) {
-            return vvvv::Error::wrap("creating VkInstance", r.error());
+        const auto info = vvvv::vkStruct<VkInstanceCreateInfo>(
+            vvvv::VkStructOptions<VkInstanceCreateInfo>::enabledLayerNames(layerNames),
+            vvvv::VkStructOptions<VkInstanceCreateInfo>::enabledExtensionNames(extensionNames),
+            [&](auto& v) {
+                v.pApplicationInfo = &appInfo;
+            }
+        );
+
+        VkInstance h = VK_NULL_HANDLE;
+        const auto r = vkCreateInstance(&info, allocator, &h);
+        if (r != VK_SUCCESS) {
+            return vvvv::Error::wrap("creating VkInstance", vvvv::vkResultError(r));
         }
 
-        instance = std::move(r.ok());
+        instance = vvvv::Scoped(h, { .allocator = allocator });
         std::cout << "VkInstance: " << instance.value() << "\n";
 
         std::cout << "VkInstance layers:\n";
