@@ -12,4 +12,12 @@ struct VkStructOptions<VkSubmitInfo> {
         return [](VkSubmitInfo& v) constexpr { v.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO; };
     }
 };
+
+template <>
+struct VkStructOptions<VkQueueFamilyProperties2> {
+    static constexpr auto sType() noexcept
+    {
+        return [](VkQueueFamilyProperties2& v) constexpr { v.sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2; };
+    }
+};
 } // namespace vvvv
