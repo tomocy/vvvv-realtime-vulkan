@@ -13,7 +13,6 @@
 #include "error.h"
 #include "result.h"
 #include "scoped.h"
-#include "vk_barrier.h"
 #include "vk_copy.h"
 #include "vk_memory.h"
 #include "vk_result.h"
@@ -72,12 +71,12 @@ public:
                 }),
             });
 
-            VkPipelineBarrier()
-                .with([&](auto& opts) {
-                    opts.info.imageMemoryBarrierCount = barriers.size();
-                    opts.info.pImageMemoryBarriers = barriers.data();
-                })
-                .record(commandBuffer);
+            const auto info = vkStruct<VkDependencyInfo>([&](auto& v) {
+                v.imageMemoryBarrierCount = barriers.size();
+                v.pImageMemoryBarriers = barriers.data();
+            });
+
+            vkCmdPipelineBarrier2(commandBuffer, &info);
         }
         {
             const auto regions = std::to_array({
@@ -130,14 +129,14 @@ public:
                 }),
             });
 
-            VkPipelineBarrier()
-                .with([&](auto& opts) {
-                    opts.info.bufferMemoryBarrierCount = bufferBarriers.size();
-                    opts.info.pBufferMemoryBarriers = bufferBarriers.data();
-                    opts.info.imageMemoryBarrierCount = imageBarriers.size();
-                    opts.info.pImageMemoryBarriers = imageBarriers.data();
-                })
-                .record(commandBuffer);
+            const auto info = vkStruct<VkDependencyInfo>([&](auto& v) {
+                v.bufferMemoryBarrierCount = bufferBarriers.size();
+                v.pBufferMemoryBarriers = bufferBarriers.data();
+                v.imageMemoryBarrierCount = imageBarriers.size();
+                v.pImageMemoryBarriers = imageBarriers.data();
+            });
+
+            vkCmdPipelineBarrier2(commandBuffer, &info);
         }
     }
 

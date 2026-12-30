@@ -16,7 +16,6 @@
 #include "file.h"
 #include "scene_pass.h"
 #include "scoped.h"
-#include "vk_barrier.h"
 #include "vk_command.h"
 #include "vk_debug.h"
 #include "vk_device.h"
@@ -437,12 +436,12 @@ vvvv::Error run()
                         }),
                     });
 
-                    vvvv::VkPipelineBarrier()
-                        .with([&](auto& opts) {
-                            opts.info.imageMemoryBarrierCount = barriers.size();
-                            opts.info.pImageMemoryBarriers = barriers.data();
-                        })
-                        .record(commandBuffer);
+                    const auto info = vvvv::vkStruct<VkDependencyInfo>([&](auto& v) {
+                        v.imageMemoryBarrierCount = barriers.size();
+                        v.pImageMemoryBarriers = barriers.data();
+                    });
+
+                    vkCmdPipelineBarrier2(commandBuffer, &info);
                 }
 
                 scenePass.record(commandBuffer);
